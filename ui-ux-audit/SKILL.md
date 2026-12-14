@@ -1,6 +1,6 @@
 ---
 name: "ui-ux-audit"
-description: "Audits and builds interfaces: web pages, dashboards, analytics reports, shops and mobile apps (iPhone, Android, React Native, Flutter, installable web apps). Catches what AI tools ship and people notice at once: broken or shifting layouts, cards and values off a shared line, orphaned words, drifting radii and spacing, clipped text, missing states, poor contrast, small targets, controls hidden on phones or under the notch, dishonest charts and numbers, confusing navigation, and generic AI-looking visuals. Use whenever the user asks to audit, review, check, critique, fix, polish or improve a page, screen, flow, dashboard, report, component, screenshot or design, or says 'looks off', 'looks AI-generated', 'is this ready to ship', 'make it look high-end'. Also use when building or restyling a page, dashboard, report, app screen or component, to pick one visual style and hold it; skip it for one-line edits. Includes measuring scripts, a severity registry, a style library and product profiles."
+description: "Audits and builds interfaces: web pages, dashboards, analytics reports, digests, shops and mobile apps (iPhone, Android, React Native, Flutter, installable web apps). Catches what AI tools ship and people notice at once: broken or shifting layouts, cards and values off a shared line, orphaned words, drifting radii and spacing, clipped text, missing states, poor contrast, small targets, controls hidden on phones or under the notch, dishonest charts and numbers, confusing navigation, and generic AI-looking visuals. Use whenever the user asks to audit, review, check, critique, fix, polish or improve a page, screen, flow, dashboard, report, component, screenshot or design, or says 'looks off', 'looks AI-generated', 'is this ready to ship', 'make it look high-end'. Also use when building or restyling a page, dashboard, report, app screen or component, to pick one visual style and hold it; skip it for one-line edits. Includes measuring scripts, a severity registry, a style library and product profiles."
 ---
 
 # UI/UX Audit
@@ -19,7 +19,7 @@ that two audits of the same page agree.
 |---|---|---|---|
 | **Full audit** | "audit this", "is this ready to ship", "full review" | This file, `references/severity-registry.md`, the matching profile, `references/user-simulation.md`. Open a category reference only for a registry row you marked present or could not decide | `uicheck.py` (or `shotcheck.py` for images), then `reportcheck.py` on the report |
 | **Quick review** | A question about one element or one symptom | This file and the registry rows the question touches; at most two category references | `uicheck.py` when there is a page to render |
-| **Build** | Creating, restyling or changing a page, screen, flow or component. A repair to an existing page counts, however small it looks: measure before and after (step 7) | This file, the matching profile, `references/style-library.md`, `references/visual-excellence.md`, `references/usability.md`; `references/libraries.md` before using any library; `references/mobile.md` for phone screens | `uicheck.py` until clean |
+| **Build** | Creating, restyling or changing a page, screen, flow or component. A repair to an existing page counts, however small it looks: measure before and after (step 8) | This file, the matching profile, `references/style-library.md`, `references/visual-excellence.md`, `references/usability.md`; `references/libraries.md` before using any library; `references/mobile.md` for phone screens | `uicheck.py` until clean |
 
 Read what the mode lists and no more: a skipped file loses its rule, and loading everything buries the rules
 that matter. A matching profile overrides the general rules wherever it says so.
@@ -28,6 +28,7 @@ that matter. A matching profile overrides the general rules wherever it says so.
 
 ```
 python3 <skill>/scripts/uicheck.py page.html --out out/                              # web page
+python3 <skill>/scripts/uicheck.py page.html --views auto --out out/                 # a page that shows one view at a time
 python3 <skill>/scripts/uicheck.py s1.html s2.html s3.html --device iphone --out out/ # phone screens (or android)
 python3 <skill>/scripts/shotcheck.py shots/*.png --platform ios --out out/            # screenshots only
 ```
@@ -36,7 +37,7 @@ python3 <skill>/scripts/shotcheck.py shots/*.png --platform ios --out out/      
 styles, and writes `out/checks.json`, first-screen and full-page screenshots, one sheet of close-ups per width
 in `out/crops/` (control groups, form rows and panel edges at twice the size) and, for each scroll area, a
 screenshot scrolled to its end. It prints candidates under the same codes the registry uses, then a focus test,
-a tab walk, a click census (every distinct control operated once), the figures to cross-check, a census of
+a tab walk, a click census (every distinct control operated once), the page length in screens, the figures to cross-check, a census of
 tokens and decoration, the fonts that were not available, the environment, and a **run id**. It also draws the
 page with stand-ins for missing fonts and with real scrollbars; what only those passes list is marked
 `_font-check` and `_scrollbars`. Other inputs: an address works like a file; `--attr data-theme=dark` for themes
@@ -49,6 +50,9 @@ it first and say what stood in for what.
   hierarchy, crowding, or whether the design has an idea. A button cut off at a panel edge is a few pixels on a
   full-page image, and a full-page image of an app shell is one screen: the close-ups and the end-of-scroll
   images are where those show.
+- **A view that was not drawn was not measured.** A page that shows one view at a time (tabs, sections switched
+  by the address) is measured view by view with `--views auto`. When the output says "views NOT measured", run
+  it again with that option or list those views under Verify; never write them under Clean.
 - **A stand-in font is not a pass for fit.** With a missing font the main passes show what a visitor without it
   sees, not what the house font does to the layout. Fit counts as measured only where the output says a font of
   the same widths drew the text. What the font pass lists with a wide stand-in is a risk: Verify, with its code.
@@ -67,11 +71,14 @@ Never report a measurement you did not take, a selector you did not see, or a sc
 The scripts are in `scripts/` beside this file. Never say that one is missing or could not run without quoting
 the command you tried and the error it gave.
 
-## Step 2: walk the main task (full audits)
+## Step 2: walk the tasks and the reader's questions (full audits)
 
-Name the page's main task (the profile says what it is) and walk it as `references/user-simulation.md`
-describes: as the real user, as a constrained user, and with awkward data. Use the click census and tab walk
-as evidence of what each control does. Record whether the task can be completed, in how many steps, and each
+Name the page's main task (the profile says what it is) and the questions the reader brings to the page: up to
+five, in the reader's words, taken from the brief and the data behind the page, never from the page's own
+headings (the profile lists the usual ones). A page always answers the questions it was organised around; what
+it leaves out has no heading to remind you. Walk each as `references/user-simulation.md` describes: as the real
+user, as a constrained user, and with awkward data. Use the click census and tab walk as evidence of what each
+control does. Record whether each task can be completed and each question answered, in how many steps, and each
 hesitation.
 
 ## Step 3: go down the registry
@@ -95,7 +102,9 @@ One finding per code; severity from the table. Category references explain what 
 **Score = 100 − 12 per Blocker − 8 per Critical − 4 per Warning − at most 5 for all Polish, floored at 0.**
 Do not add it up by hand: `scripts/reportcheck.py` prints the score line and verdict computed from your findings.
 Verdicts: 90 to 100 Ready to ship; 70 to 89 Ship after fixing the top findings; 40 to 69 Significant rework;
-below 40 Do not ship. Any Blocker means Do not ship. Screens that form one task are one flow with one score;
+below 40 Do not ship. Any Blocker means Do not ship. A task or question in the walk that is not completed, or
+not checked, caps the verdict at Ship after fixing the top findings, whatever the score: a page that fails its
+own task is not ready. Screens that form one task are one flow with one score;
 unrelated pages are scored separately and never averaged.
 
 ## Visual quality rating
@@ -138,7 +147,7 @@ file is needed; the report is your reply.
 ## Warnings (N)
 ## Polish (N)
 ## Task walk
-<task | completed or not | steps | hesitations, citing finding IDs>
+<task or question | completed or not | steps | hesitations, citing finding IDs>
 ## Visual quality
 <the rating, the element that makes the page specific or the tells counted, and two to four concrete moves>
 ## Verify (N)
@@ -164,7 +173,7 @@ Findings under Blockers, Critical and Warnings:
 
 Polish findings take one line: `**P1 [widow]** <where>. Fix: <change>.` IDs run B1, C1, W1, P1 in order. The
 code in brackets is the registry code. Omit a section only when it is empty (Task walk always stays). About
-1 200 words for a page and 1 500 for a flow with up to ten findings, plus 40 words for each finding beyond ten:
+1 200 words for a page and 1 500 for a flow with up to ten findings, plus 40 words for each finding beyond ten and 25 for each row of the walk beyond three:
 an audit nobody finishes reading fixes nothing. If it does not fit, shorten Why and Fix; never drop a finding
 to save words. No text before the first line.
 
@@ -179,9 +188,35 @@ its states), not only the symptom named. End with at most two lines on what depe
 1. **Profile and brief.** Pick the profile. Write one sentence saying what the screen is for and who uses it;
    it appears on the first screen in the user's words, as the subline of a landing page and beside the heading
    elsewhere. On a dashboard or a report the heading is the answer itself ("4 deliveries are running late", "Revenue
-   rose 6% in the quarter"); controls such as filters come after the answer, not before it.
-2. **Art direction first, then one token block.** A house template or brand system, when there is one,
-   replaces these choices. When the user names a style or a mood, wants several pages or products to match, or
+   rose 6% in the quarter"); controls such as filters come after the answer, not before it. Then
+   write down the questions the reader brings (three to five, in their words; the profile lists the usual
+   ones): they decide the structure in step 2.
+2. **Structure before style.** Decide what goes where before deciding how it looks. A house template fixes the
+   look and never the structure.
+   - *Inventory.* List every group of content and data the page can draw on and mark each one shown, summarised,
+     or left out with the reason. Nothing that was collected drops out silently (`data-unshown`).
+   - *A place for every answer.* For each reader question, name where its answer starts and what on the first
+     screen leads to it. The first screen answers the main question and points to the others. The order of the
+     page is the order of the reader's questions, never the order in which the data was collected.
+   - *Two or three structures.* Sketch two or three arrangements that differ in structure, not in look (one
+     page in sections; an overview with views; a feed with filters; our own beside the others'), each as a text
+     wireframe of the first screen and a list of its views. Build the one that answers the questions in the
+     fewest steps. When rebuilding an existing page, or when the content has more than about five groups, show
+     the wireframes to the user and let them choose before any styling; when nobody is there to ask, choose
+     and show the alternatives in the handover.
+   - *Views get addresses.* When the page shows one view at a time, every view has an address (`#prices`), a
+     count in its tab when it holds a list, and the same filters as the others.
+   - *Second pass on a redesign.* When rebuilding an existing page in a session that can start agents, start
+     one fresh agent on Opus before choosing (`model: "opus"`: the pass needs fresh eyes more than the strongest
+     model; a session that already runs on Opus or a cheaper model uses its own). Give it only the brief, the
+     reader's questions and the inventory; never the current page, its screenshots or your own wireframes. Ask
+     for the structure it would build, as a text wireframe of the first screen and a list of views, and the
+     three things the reader looks for first. Take what is better than yours. Where agents cannot be started,
+     say in the handover that the second pass was not run: a second attempt of your own is not independent.
+     Skip it for repairs and new pages, and when the user asks to keep the run cheap.
+3. **Art direction first, then one token block.** A house template or brand system, when there is one,
+   replaces these choices of look, never the structure chosen in step 2.
+   When the user names a style or a mood, wants several pages or products to match, or
    the page is a report or analysis, take the style from `references/style-library.md` (its table chooses when
    no name is given) and make it this product's as that file says. Otherwise, before any code, sketch three
    directions in your working notes, each with: the idea in one sentence (what makes the page specific to
@@ -201,26 +236,29 @@ its states), not only the symptom named. End with at most two lines on what depe
    of a flow carries the same block: that is what stops drift between screens.
    Then list the sections and, beside each, the view it will show (Depth and finish in
    `references/visual-excellence.md`): a section planned as words alone needs a reason.
-3. **Plan for use** (`references/usability.md`): one main action per screen, a next step always visible,
+4. **Plan for use** (`references/usability.md`): one main action per screen, a next step always visible,
    navigation that shows where the user is and how to go back, plain labels, advanced options tucked away.
-4. **Real content, computed figures.** Use the user's content or sample content labelled as sample. Compute
+5. **Real content, computed figures.** Use the user's content or sample content labelled as sample. Compute
    every displayed number in code from the source data, recompute a sample a second way, and make every
    section use the same method; describe the method in a short note. Never invent a figure, a customer, a quote
    or a logo. Titles and captions follow the filters.
-5. **Libraries** only from `references/libraries.md`, themed to the style tokens, never left on their defaults,
+6. **Libraries** only from `references/libraries.md`, themed to the style tokens, never left on their defaults,
    never recalled from memory.
-6. **Every state and width.** Loading, empty, error, disabled and long content; 320 to 1440px, or the phone
+7. **Every state and width.** Loading, empty, error, disabled and long content; 320 to 1440px, or the phone
    sizes in `references/mobile.md`. A page with states reads `?state=loading|empty|error` from its address
    and shows that state, so the script and the user can see each one.
-7. **Measure.** `python3 <skill>/scripts/uicheck.py page.html --widths 320,360,768,1280,1440 --states loading,empty,error --out out/`
-   (add `--device` for phone screens; pass every screen of a flow in one call to get the style-drift check).
+8. **Measure.** `python3 <skill>/scripts/uicheck.py page.html --widths 320,360,768,1280,1440 --states loading,empty,error --out out/`
+   (add `--device` for phone screens; pass every screen of a flow in one call to get the style-drift
+   check; a page that shows one view at a time gets `--views auto`, so that every view is measured).
    Fix until these are empty: page-overflow, content-cut-off, control-obscured, text-clipped, text-spill,
    text-overlap, contrast-text, false-feedback, focus-missing, keyboard-unreachable, name-missing, label-placeholder,
    alt-missing, heading-order, zoom-blocked, hover-only, media-unsized, card-rows, tile-baseline,
    control-heights, segment-widths, grid-lone-item, radius-nested, heading-proximity, safe-area, style-drift, and widow on
    headings, control-overflow, scroll-unexpected, scroll-nested and table-sticky, in the `_font-check` and
    `_scrollbars` passes too: a layout that only fits a narrow stand-in font, or only without scrollbars, does
-   not fit. Run again after every fix. Clear a candidate by repairing the element, never by deleting the
+   not fit. `link-generic` is empty too, unless the rows are lines of one source, and `scroll-depth` lists no
+   section that answers a reader question.
+   Run again after every fix. Clear a candidate by repairing the element, never by deleting the
    detail it sits in.
    Keep the first clean run (`cp out/checks.json out/baseline.json`) and run every later change set with
    `--baseline out/baseline.json`, repairs made for accessibility included: a fix for one row can break another
@@ -233,15 +271,19 @@ its states), not only the symptom named. End with at most two lines on what depe
    it change too: wrap text in text components, and measure again every control that ends up inside one (the
    regression pass lists controls whose type or padding changed). Search both style sheets for class names
    they share (`.title`, `.body`, `.note`): the system's type rule will land on the page's layout element.
-8. **Look as a stranger.** From the first-screen screenshots alone answer: what is this, who is it for, what is
+9. **Look as a stranger.** From the first-screen screenshots alone answer: what is this, who is it for, what is
    the main action, where am I, what is the largest thing on the screen? If any answer needs the code, fix the
-   design. Then go through the eight checks and Depth and finish in `references/visual-excellence.md` on the
+   design. Then take each reader question in turn: where does its answer start, and what on the first screen
+   leads there?
+   Then go through the eight checks and Depth and finish in `references/visual-excellence.md` on the
    full-page screenshots, section by section.
    Last, judge the page cold: look at the 1280 and 360 screenshots as a design director seeing it among ten
    competitors, and score visual distinctiveness, clarity, craft and finish from 1 to 10. If distinctiveness
    is below 8, change the direction (type, palette, composition, signature), not just details; if finish is
    below 8, add the views that are missing; then measure again.
-9. **Hand over** in about 200 words: the file, the direction or style and why, the run id with the environment
+10. **Hand over** in about 250 words: the file, the structure and why (with the alternatives when the user did
+   not choose, and what the second pass changed or that it was not run), the direction or style and why,
+   the run id with the environment
    the script prints (browser, fonts drawn, scrollbars), what passed, what was not reproduced of the user's own
    environment (their browser and system, the house font), assumptions, at most three questions. No audit report.
 
@@ -277,6 +319,8 @@ Pre-flight checklist (the failures that slip through most often):
     scrolls with the page. On phones a wide table becomes stacked rows, or pages of 15 rows or fewer in a
     sideways scroller with the first column sticky.
 19. A switch or button row in a narrow panel: label above, options of one width, room to spare in the font pass.
+20. Every reader question has a place where its answer starts, reachable from the first screen; every view has an
+    address; every row that stands for one item links to that item, not to the list or profile it came from.
 
 ## Profiles
 
@@ -290,9 +334,10 @@ the general rules apply and the visual rating is advice.
 - **E-commerce**: `references/profile-ecommerce.md` (storefronts and checkout).
 - **Mobile app**: `references/profile-mobile-app.md` (native, cross-platform and installable web apps).
 - **Children's learning app**: `references/profile-kids-app.md` (touch-first, ages 4 to 9).
+- **Monitoring digest**: `references/profile-monitoring-digest.md` (recurring news, market, feedback and status
+  digests and newsletters).
 
-A new profile copies the structure of an existing one: a `Detection:` line, a source-of-truth note, the main
-task, a simulation persona, and `## Overrides:` sections that state only differences.
+A new profile copies the structure of an existing one: a `Detection:` line, a source-of-truth note, the main task, the questions to walk, a simulation persona, and `## Overrides:` sections that state only differences.
 
 ## Honesty
 

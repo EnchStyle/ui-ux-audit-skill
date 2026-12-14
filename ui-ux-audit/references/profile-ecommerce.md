@@ -9,6 +9,9 @@ basket or checkout routes, or the user saying so.
 
 Main task: find the right product, add it, and reach checkout with the total understood.
 
+Questions to walk (replace with the brief's own): is this the right product for me; what will it cost with
+delivery and tax; when will it arrive; can I send it back; can this seller be trusted.
+
 Source of truth: the theme tokens, the product-card and price components, and the basket and checkout
 state logic when available. Storefronts usually sell across regions, so locale checks for currency,
 tax and address formats apply.

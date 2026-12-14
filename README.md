@@ -8,16 +8,16 @@ Almost every AI interface failure has one root cause: the model generates a plau
 
 Three modes, chosen from how you ask:
 
-1. **Full audit.** "Run a full UI audit" or "is this ready to ship". Claude runs the measuring script (360, 768 and 1280px, or an iPhone or Android device), walks the main task, then goes down the severity registry: one test, one severity and one tie-break per code. The report has a 0 to 100 score, a verdict, findings by severity, a visual quality rating, and the fixes that stop each failure returning. A second script checks the report's format and arithmetic before it is sent.
+1. **Full audit.** "Run a full UI audit" or "is this ready to ship". Claude runs the measuring script (360, 768 and 1280px, or an iPhone or Android device), walks the main task and the questions the reader brings to the page, then goes down the severity registry: one test, one severity and one tie-break per code. The report has a 0 to 100 score, a verdict, findings by severity, a visual quality rating, and the fixes that stop each failure returning. A second script checks the report's format and arithmetic before it is sent.
 2. **Quick review.** "Why does this card look off". Two to five findings, no score.
-3. **Build.** When Claude creates or restyles a page, dashboard, report or app screen, it sets an art direction, writes one token block first (type scale, spacing, radii, control heights, colours with computed contrast), plans the task and the state views, computes every figure, then measures and fixes until the script lists nothing.
+3. **Build.** When Claude creates or restyles a page, dashboard, report or app screen, it settles the structure before the look (an inventory of the content, a place for the answer to every reader question, two or three wireframes to choose from), sets an art direction, writes one token block first (type scale, spacing, radii, control heights, colours with computed contrast), plans the task and the state views, computes every figure, then measures and fixes until the script lists nothing.
 
 ### Scripts
 
 | Script | What it does |
 |---|---|
-| `scripts/uicheck.py` | Renders a page or a flow of screens and lists candidates under registry codes: overflow, contrast, target sizes, unnamed controls, focus, clipped text, widows, card rows and tile values off a shared line, control heights, switch options of different widths, nested radii, near-miss edges, heading proximity, table alignment, safe areas and more. It also clicks every control, walks the tab order, and checks dark, print, loading, empty and error views. Fit is measured three times: in the main pass, in a font pass when a font the page asks for is not installed, and in a pass with 15px scrollbars. It reports a control wider than its box (`control-overflow`), scrolling nobody asked for (`scroll-unexpected`), a scroll area inside another (`scroll-nested`) and a sticky table header that scrolls away. It writes close-ups of controls and box edges at twice the size and a screenshot of every scroll area scrolled to its end, and with `--baseline` it compares a page with its state before a change. It lists candidates; Claude confirms each one. |
-| `scripts/reportcheck.py` | Checks a full-audit report before it is sent: format, codes, allowed severities, length and the score arithmetic. |
+| `scripts/uicheck.py` | Renders a page or a flow of screens and lists candidates under registry codes: overflow, contrast, target sizes, unnamed controls, focus, clipped text, widows, card rows and tile values off a shared line, control heights, switch options of different widths, nested radii, near-miss edges, heading proximity, table alignment, safe areas and more. It also clicks every control, walks the tab order, and checks dark, print, loading, empty and error views. Fit is measured three times: in the main pass, in a font pass when a font the page asks for is not installed, and in a pass with 15px scrollbars. It reports a control wider than its box (`control-overflow`), scrolling nobody asked for (`scroll-unexpected`), a scroll area inside another (`scroll-nested`) and a sticky table header that scrolls away. It writes close-ups of controls and box edges at twice the size and a screenshot of every scroll area scrolled to its end, and with `--baseline` it compares a page with its state before a change. A page that shows one view at a time is measured view by view (`--views auto`). It prints the page length in screens, the sections that start beyond the third screen with no link leading to them (`scroll-depth`) and the rows of a list that share one outgoing link (`link-generic`). It lists candidates; Claude confirms each one. |
+| `scripts/reportcheck.py` | Checks a full-audit report before it is sent: format, codes, allowed severities, length and the score arithmetic. A task or reader question that was not completed in the walk caps the verdict. |
 | `scripts/shotcheck.py` | Measures screenshots when there is no code: contrast, sizes and safe areas, marked as estimates. |
 
 Requirements: Python 3 with Playwright and Chromium (`pip install playwright`, then `playwright install chromium`). `shotcheck.py` needs Pillow, and for its text checks the tesseract program with the pytesseract module; without them it runs the remaining checks and says so.
@@ -53,6 +53,8 @@ Two faults reported from a real project (a switch wider than its box once the re
 
 Limits of this evidence: test interfaces, answer keys, builders and judges are AI models; 27 pairs of builds put the true preference rate between about 58% and 91%; nothing was tested on a real phone or with a screen reader; fonts on the test machine were stand-ins, and the font pass gives an upper bound, not the real font; no page was built from nothing with the text as changed after the project feedback, so the build figures belong to the text before it.
 
+Version 3.1.0 was not put through this benchmark again. Its script changes are covered by the acceptance tests in `tests/` and were compared with 3.0.0 on two real pages; the changelog gives the counts.
+
 ## Install
 
 ### Claude (web, desktop, mobile)
@@ -87,7 +89,7 @@ Screenshot-only input is supported with reduced confidence: sizes are estimates 
 
 ## Profiles and styles
 
-Six product profiles change the defaults for a kind of product: marketing and landing (including pricing), SaaS and operational dashboards, analytics reports, e-commerce, mobile apps, and children's learning apps. To add one, copy an existing `references/profile-*.md`, keep its structure and register it in the Profiles section of `SKILL.md`.
+Seven product profiles change the defaults for a kind of product: marketing and landing (including pricing), SaaS and operational dashboards, analytics reports, monitoring digests and newsletters, e-commerce, mobile apps, and children's learning apps. To add one, copy an existing `references/profile-*.md`, keep its structure and register it in the Profiles section of `SKILL.md`.
 
 Twelve named styles, each a token block with computed contrast: Swiss grid, Editorial, Quiet product, Dense console, Public-service plain, Soft friendly, Neo-brutalist, Dark premium, Warm craft, Luxury minimal, Technical mono, Glass layered. They are used when you name a style, when a page must match a series, and for reports; otherwise build mode sets its own art direction.
 
@@ -103,7 +105,7 @@ ui-ux-audit/
 └── references/
     ├── severity-registry.md              every code: test, severity, tie-break
     ├── visual-excellence.md              visual quality rating; depth and finish for build mode
-    ├── usability.md                      build rules and audit checks for the main task
+    ├── usability.md                      build rules and audit checks for the main task and the reader's questions
     ├── style-library.md                  twelve styles, selection table, hold rule
     ├── styles/                           one token block per style (12 files)
     ├── mobile.md                         iPhone and Android rules, cited and dated
@@ -119,12 +121,12 @@ ui-ux-audit/
     ├── user-simulation.md
     ├── durable-fixes.md
     ├── examples.md
-    └── profile-*.md                      six product profiles
+    └── profile-*.md                      seven product profiles
 ```
 
 The core file loads on every trigger; reference files load only when needed.
 
-`tests/` is part of this repository, not of the skill: five acceptance tests for the measuring script with their pages. Run them with `python3 tests/run_tests.py`.
+`tests/` is part of this repository, not of the skill: eleven acceptance tests for the two scripts with their pages. Run them with `python3 tests/run_tests.py`.
 
 ## Credits
 

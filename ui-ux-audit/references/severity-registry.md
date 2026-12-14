@@ -37,7 +37,7 @@ completes it. "Main desktop width" is 1280; "phone width" is 360 (or the device 
 |---|---|---|---|
 | `page-overflow` | The page scrolls sideways at phone width | Critical | |
 | `content-cut-off` | Content or a control cut off by the screen edge or a clipping container, with no way to scroll to it | Critical | Blocker when the main action, a total or a figure the task needs is what is cut off |
-| `control-obscured` | A control or content stays covered by a fixed bar or floating button however far the page scrolls | Critical | Blocker when it is the main action. Warning when only text that is repeated elsewhere is covered |
+| `control-obscured` | A control or content stays covered by a fixed bar or floating button however far the page scrolls | Critical | Blocker when it is the main action. Warning when only text that is repeated elsewhere is covered. Not a finding when the control comes clear by scrolling the box it sits in (a wide table or calendar with a pinned first column) |
 | `text-clipped` | Text cut by a fixed height or width with no ellipsis and no way to read the rest | Warning | Critical when the hidden text is a value, a price, a control label or an error |
 | `text-spill` | Text runs outside its box | Warning | |
 | `text-overlap` | Text drawn over other text | Warning | Critical when either cannot be read |
@@ -56,9 +56,9 @@ completes it. "Main desktop width" is 1280; "phone width" is 360 (or the device 
 |---|---|---|---|
 | `contrast-text` | Text under 4.5:1, or under 3:1 at 24px (18.66px bold) and above. Disabled controls and pure decoration are exempt | Critical | Warning when the only failing text is the placeholder of a field that has a visible label |
 | `contrast-control` | The edge that identifies a field, checkbox or icon-only control, or a chart mark, under 3:1 | Warning | |
-| `focus-missing` | No visible change on keyboard focus | Critical | Blocker when nine in ten or more of the controls show none (a skip link that only slides into view does not count as showing focus): the page cannot be operated by keyboard |
+| `focus-missing` | No visible change on keyboard focus | Critical | Blocker when nine in ten or more of the controls show none (a skip link that only slides into view does not count as showing focus): the page cannot be operated by keyboard. A control that the script reports as lying under a bar wherever the page is scrolled is `control-obscured`, not this row |
 | `focus-weak` | Focus change under 3:1 | Warning | |
-| `focus-order` | Tab order jumps against the visual order, or stops on things that cannot be seen | Warning | |
+| `focus-order` | Tab order jumps against the visual order, or stops on things that cannot be seen or that lie under a fixed or sticky bar when the keyboard reaches them | Warning | |
 | `keyboard-unreachable` | A control with a click handler that the keyboard cannot reach | Critical | Blocker when it is the only way to do the main task |
 | `keyboard-trap` | Focus cannot leave a component | Blocker | |
 | `name-missing` | A control with no accessible name | Critical | |
@@ -102,14 +102,15 @@ completes it. "Main desktop width" is 1280; "phone width" is 360 (or the device 
 | `discount-wrong` | A discount label that does not match the prices beside it | Critical | |
 | `price-unclear` | A price with no currency, period or tax statement where a buyer needs it | Warning | Critical on a checkout total |
 | `stale-data` | Operational or financial data with no "updated" time | Warning | |
+| `data-unshown` | A group of data that was collected for the page (it is in the page's data file or source, or the brief names it) appears in no view, and nothing on the page says it was left out | Warning | Critical when what is left out changes a conclusion or a comparison the page shows (our reviews shown, the competitors' dropped). Verify when the audit can see neither the data nor the brief |
 
 ### Consistency (all measured by the script)
 
 | Code | Finding | Severity | Changes when |
 |---|---|---|---|
-| `card-rows` | Matching parts of cards in one row at different heights | Warning | Critical when the part is a price or the button buyers compare (plans, products). Polish when it happens only below 1280 |
+| `card-rows` | Matching parts of cards in one row at different heights | Warning | Critical when the part is a price or the button buyers compare (plans, products). Polish when it happens only below 1280. A word, date or link inside a sentence that wraps is not a part of the card |
 | `tile-baseline` | Values in a row of tiles off one line. If the same row also appears under `card-rows`, report it here only | Warning | Polish when it happens only at phone width |
-| `grid-lone-item` | One item alone on the last row of a fixed set | Warning | Polish when only at 768. Lists that grow (products, articles, results) are exempt |
+| `grid-lone-item` | One item alone on the last row of a fixed set | Warning | Polish when only at 768. Lists that grow (products, articles, results) are exempt, and so is a wrapping run of one-line labels with no boxes (a chart key, a row of facts) |
 | `control-heights` | Side-by-side controls of different heights | Warning | |
 | `segment-widths` | The options of one switch (a segmented control or toggle: two to five choices side by side in one shared box, one of them shown as selected) have different widths, so the control looks lopsided and the selected pill changes size with the choice | Warning | Polish when the widest is less than a fifth wider than the narrowest. Not a finding for underlined tabs, navigation links, filter chips or separate buttons: their width follows the label |
 | `section-rhythm` | Ordinary sections with more than two different vertical paddings | Warning | |
@@ -133,12 +134,15 @@ completes it. "Main desktop width" is 1280; "phone width" is 360 (or the device 
 | Code | Finding | Severity | Changes when |
 |---|---|---|---|
 | `purpose-unclear` | The first screen does not say what this is and who it is for | Warning | Critical when nothing on the first screen says it (headline, subline, visual) |
+| `question-unanswered` | A question the reader brings to the page (from the brief; the profile's list when the brief gives none) that the product's data can answer has no answer on the page, or the answer has to be put together from several places | Critical | Blocker when it is the question the page exists for. A question the product's data cannot answer goes under Questions |
 | `primary-action` | No main action on the first screen, or two different actions of equal weight | Warning | Critical with three or more different actions as equal filled buttons on a landing page's first screen. The same action repeated (header and hero) counts once. On dashboards, reports and account pages the first screen may hold the answer or summary instead: not a finding when the action is one scroll or one tap from it |
 | `cta-mismatch` | A control leads somewhere its label did not promise | Warning | Critical when it is the main action |
+| `link-generic` | A row that stands for one item (a review, a comment, a news item, a record) links to a list, a profile or a home page instead of the item itself, so the reader has to search for it again | Warning | Critical on the analytics report and monitoring digest profiles, where the reader has to check the evidence. Not a finding when the rows are lines of one source (prices from one price list, figures from one report), when each row also has a link of its own, or when the item has no address of its own and the page says so |
 | `nav-current` | Navigation does not mark where the user is | Warning | |
 | `nav-back` | No visible way back or out of a screen, sheet or step | Critical | Warning on Android, where the system back gesture always exists |
 | `nav-broken` | A navigation link goes to the wrong place or nowhere (a missing anchor or file), or a path the page draws cannot be used to move: breadcrumb levels, tabs or earlier steps that are plain text, or whose only link is the page the user is already on | Warning | Critical when the main task needs that destination |
 | `nav-structure` | More than seven top-level choices, more than five in a phone bottom bar, or more than three levels with no breadcrumb | Warning | |
+| `scroll-depth` | The answer to a reader's question, or a control the task needs, starts more than three screens down at a tested width, and nothing on the first screen or in a menu leads to it | Warning | Critical when it is the main task. Not a finding on a page that is read in order from the top (an article, one argument) and states its conclusion on the first screen |
 | `jargon` | Abbreviations or internal terms the audience would not use, never explained | Warning | |
 | `overload` | A first screen with many competing choices and no grouping or order of importance | Warning | |
 | `dead-end` | An error, empty or success state that offers no next step | Warning | |
@@ -169,6 +173,13 @@ completes it. "Main desktop width" is 1280; "phone width" is 360 (or the device 
 ## Which code when two fit
 
 - A field with a placeholder and no other name: `label-placeholder`, not `name-missing`.
+- **The reader's questions.** No answer on the page although the data exists: `question-unanswered`. When the cause
+  is a group of data that was collected and is shown nowhere, it is still one finding, `question-unanswered`, with
+  `data-unshown` named in Found; `data-unshown` stands alone only when no listed question needs that data. When
+  the answer is on the page but far down with nothing leading to it: `scroll-depth`, not `question-unanswered`.
+- A row whose link opens a list or a profile instead of its item: `link-generic`, not `cta-mismatch` (one control
+  whose label promises another destination). Depth at every width is `scroll-depth`; controls that exist at
+  desktop width and are gone at phone width are `nav-hidden`.
 - A total row that is not the sum of its rows: `figures-disagree`.
 - A defect that exists only in the dark theme or only in one state keeps its ordinary code; say where in the location.
 - A success message on a control with no backend is `false-feedback` when it is true of nothing the user can
@@ -210,7 +221,7 @@ A finding needs a code and a fact. These are not facts about a defect:
 - **A convention stated on the page**: a zoomed axis that says so, a table that scrolls inside its own container
   with a visible cue, sample data labelled as sample, a prototype form that says nothing was sent.
 - **Wiring a static page cannot have**: links to `#`, buttons with no handler, export, pagination, search over data
-  the page does not hold, list items that all open the one detail screen a prototype has. One unscored line under
+  the page does not hold, list items that all open the one detail screen a prototype has (rows of sample data: rows that stand for real items with addresses of their own, such as reviews, comments or news items, and share one outgoing link are `link-generic`). One unscored line under
   Wiring. Wiring means the element is right and only its
   destination or handler is missing. Markup that is built wrong stays wrong when the backend arrives, so it is a
   finding: breadcrumb levels that are plain text while the current page is the link (`nav-broken`), a tab that is
@@ -218,7 +229,10 @@ A finding needs a code and a fact. These are not facts about a defect:
 - **Problems the page's own content cannot trigger** (a title that would overflow if it were longer). Verify.
 - **Content the page could add.** An audit judges what is on the page. Information a reader might also want (a
   price for another option, a longer explanation) goes under Questions, unless a row requires it
-  (`price-unclear`, `chart-labels`, `purpose-unclear`, `stale-data`).
+  (`price-unclear`, `chart-labels`, `purpose-unclear`, `stale-data`) or the product already holds it: a question
+  from the brief that the product's data can answer is `question-unanswered`, and a group of data that was
+  collected and is shown nowhere is `data-unshown`. What would need data the product does not have stays under
+  Questions.
 - **House floors that are not standards**: 12px ticks and table headers, 13 to 15px secondary copy, 32px controls
   with room around them on a pointer-first tool, no dark theme, raw colour values that cause no visible drift.
   A size that the user's own design system sets for a secondary line (a source line, caption or footnote at 11px)

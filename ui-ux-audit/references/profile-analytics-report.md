@@ -14,6 +14,9 @@ tile and figure blocks: audit execution within it.
 
 Main task: get the conclusions in two minutes and check that the numbers support them.
 
+Questions to walk (replace with the brief's own): what are the conclusions; which number supports each; how
+was it calculated and from what; what changed against the last period or the target; what should be done.
+
 Simulation personas: a senior manager reading on a laptop before a meeting, wanting the three
 conclusions in two minutes; the same person opening it on a phone; an analyst checking whether the
 numbers add up.
@@ -27,6 +30,8 @@ numbers add up.
 - **Tiles, tables and text agree to the unit.** Recompute totals in code; any mismatch is `figures-disagree`,
   a Blocker on this profile because the reader acts on the figures. `chart-axis` and `control-relabels` are
   Blockers here for the same reason, and `chart-colour-only` is Critical.
+- **Evidence can be opened**: a row that stands for one item (a review, a comment, an article) links to that
+  item, not to the profile or list it came from (`link-generic`).
 - **Method and assumptions are visible**: a short method note naming sources, periods, exclusions and
   how figures were calculated, so a reader can replicate them.
 

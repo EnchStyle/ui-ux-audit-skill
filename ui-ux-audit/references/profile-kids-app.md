@@ -10,6 +10,9 @@ gates, large tiles and mascots, or the user saying so.
 
 Main task: the child completes the learning activity on the screen without help.
 
+Questions to walk (replace with the brief's own): for the child, what do I press and did I get it right; for
+the parent, what did my child do, what does it cost, and how do I switch something off.
+
 Source of truth: the project's theme and token files and any design-system notes. When the profile and
 the project's config disagree, the config wins, and the disagreement is itself worth mentioning.
 

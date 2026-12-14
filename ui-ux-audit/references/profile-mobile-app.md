@@ -15,6 +15,9 @@ report ("Profile: Mobile app, iPhone conventions, flow of 3 screens").
 Main task: the task the flow of screens exists for (send a payment, book a class). The main action is the
 control that completes it.
 
+Questions to walk (replace with the brief's own): where am I and what can I do here; did my action go through;
+how do I undo it or go back; what happens next.
+
 Simulation personas: someone standing on a train holding the phone in one hand, thumb only, with a poor
 connection; the same person with the system text size turned up and dark appearance on; a first-time user who
 has never seen the app and reads nothing.
