@@ -29,7 +29,9 @@ Sources are at the end.
   screen below the top level has a visible way back; every sheet and dialog a visible way out. Main sections are
   reachable from every screen. Keep top-level choices to seven or fewer (three to five in a phone bottom bar)
   and depth to three levels; show top-level links directly when there are four or fewer, even on phones, because
-  hidden navigation is found about half as often.
+  hidden navigation is found about half as often. A page that shows one view at a time (tabs, sections switched
+  by the address) gives every view an address (`#prices`): back works, a link can open a view, and the script
+  can measure each one (`--views auto`).
 - **Check:** `nav-current` from the navigation census (`current_marked`) and the screenshot; `nav-back` by
   looking at every non-top screen; `nav-broken` from the click census; `nav-structure` by counting.
 
@@ -62,6 +64,28 @@ Sources are at the end.
 - **Check:** from the click census: submit each form empty, operate each destructive control, choose a filter
   with no match. Read what the page shows.
 
+## 7. Every question the reader brings has an answer  [`question-unanswered`, `data-unshown`, `scroll-depth`, `link-generic`]
+
+- **Build:** before any layout, write down the questions the reader brings (three to five, in their words, from
+  the brief; the profile lists the usual ones) and everything that has been collected to answer them. Every
+  question gets a place where its answer starts, under a heading in the reader's words, and reachable from the
+  first screen: the answer itself, a figure that sums it up, or a link, tab or contents entry that leads to it.
+  Every group of data that was collected is shown, summarised, or named as left out with the reason. Every row
+  that stands for one item (a review, a comment, a news item, an order) links to that item, never to the list
+  or profile it came from; where an item has no address of its own, say so once beside the list.
+- **Check:** take the questions from the brief and the data, not from the page's own headings: a page always
+  answers the questions it was organised around. For each question find where the answer starts, how many
+  screens down that is, and what on the first screen leads there. No answer although the data exists, or an
+  answer that has to be put together from several sections, is `question-unanswered`. An answer more than three
+  screens down with nothing leading to it is `scroll-depth`: the script prints the page length in screens and
+  the sections that start beyond the third screen with no link from the first screen or a menu. A collected
+  group that appears nowhere is `data-unshown`: compare the page with its data file, its source or the brief,
+  and list it under Verify when you can see none of them. Rows of one list that share an outgoing link are
+  listed by the script as `link-generic`: open one and see whether it shows the row's own item.
+- **Why:** in eyetracking, 57% of viewing time went to the first screen and 81% to the first three; everything
+  further down shares the remaining fifth. A page laid out in the order its data was collected leaves the
+  editing to the reader, and a link that opens a profile instead of the comment makes them search twice.
+
 ## Sources (checked 26 November 2026)
 
 - Jakob Nielsen, "10 Usability Heuristics for User Interface Design", Nielsen Norman Group (1994, reviewed 30
@@ -81,3 +105,6 @@ Sources are at the end.
   https://developer.apple.com/design/human-interface-guidelines/entering-data
 - Apple Human Interface Guidelines (Toolbars, Tab bars, Modality) and Android Developers (Navigation bar) for
   the platform navigation rules; see `mobile.md`.
+- Therese Fessenden, "Scrolling and Attention", Nielsen Norman Group (15 April 2018; checked 14 December 2026):
+  57% of viewing time above the fold, 74% in the first two screenfuls, 81% in the first three.
+  https://www.nngroup.com/articles/scrolling-and-attention/

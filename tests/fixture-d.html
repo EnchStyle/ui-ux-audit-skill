@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixture D: the real faults beside the look-alikes of fixture C</title>
+<!--
+  Acceptance fixture for uicheck.py (ui-ux-audit). Sample content.
+  Each fault here is the real form of something fixture C lays out correctly, so a run must still report:
+    - grid-lone-item   four boxed tiles in three columns: one alone on the last row
+    - card-rows        plan cards whose buttons sit at different heights; fee cards whose amounts (inline, on a one-line row) sit at different heights
+    - focus-missing    a drawn button that shows nothing on keyboard focus
+    - control-obscured at phone width the last link of the page stays under the fixed bar
+    - scroll-depth     sections that start beyond the third screen, with no link from the first screen or a menu
+  and must NOT report link-generic: every source row has a link of its own beside the shared profile link.
+-->
+<style>
+  :root { --ink: #1b2430; --muted: #4d5968; --line: #c9d1db; --bg: #f4f6f8; --card: #ffffff; --accent: #0b5cad; --focus: #b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 Arial, Helvetica, sans-serif; color: var(--ink); background: var(--bg); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: center; }
+  header strong { font-size: 18px; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--ink); border-radius: 8px; }
+  a:focus-visible, .btn:focus-visible, .bar button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 0; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 16px; }
+  h2 { font-size: 20px; line-height: 1.3; margin: 0 0 12px; }
+  section { padding: 24px 0; }
+  .tall { min-height: 900px; }
+  .quiet { min-height: 44px; padding: 0 16px; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--muted); border-radius: 8px; }
+  .quiet:focus, .quiet:focus-visible { outline: none; }
+  .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .fees { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .plan, .fee, .tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .plan h3, .fee h3 { font-size: 16px; margin: 0 0 8px; }
+  .plan p, .fee p { margin: 0 0 12px; }
+  .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; color: #fff; background: var(--accent); border-radius: 8px; text-decoration: none; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .tile strong { display: block; font-size: 24px; line-height: 1.2; }
+  .src { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .src li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+  .src a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 16px; color: var(--accent); }
+  .last { margin: 0; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; height: 64px; padding: 10px 16px; background: var(--ink); }
+  .bar button { min-height: 44px; padding: 0 16px; font: inherit; color: var(--ink); background: #fff; border: 0; border-radius: 8px; }
+  @media (max-width: 700px) { .plans, .fees, .tiles { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <strong>Parcel prices (sample)</strong>
+  <nav aria-label="Sections"><a href="#plans">Plans</a></nav>
+</header>
+<main>
+  <section id="intro">
+    <h1>Three plans for sending parcels from a locker</h1>
+    <button type="button" class="quiet">Compare operators</button>
+  </section>
+
+  <section id="plans">
+    <h2>Plans</h2>
+    <div class="plans">
+      <article class="plan"><h3>Occasional</h3><p>Pay for each parcel.</p><a class="btn" href="#plans">Choose Occasional</a></article>
+      <article class="plan"><h3>Regular</h3><p>Ten parcels a month at one price, with collection from a locker of your choice and a text message when each one arrives.</p><a class="btn" href="#plans">Choose Regular</a></article>
+      <article class="plan"><h3>Shop</h3><p>For online shops: monthly invoice, returns included, a named contact and a weekly report of every parcel sent, delivered, returned or delayed, with the reason for each delay.</p><a class="btn" href="#plans">Choose Shop</a></article>
+    </div>
+  </section>
+
+  <section id="fees">
+    <h2>Fees</h2>
+    <div class="fees">
+      <article class="fee"><h3>Locker parcel</h3><p class="price">from €<span class="amount">2.69</span> for each parcel</p></article>
+      <article class="fee"><h3>Courier parcel collected from the sender's door and delivered to a locker in another country</h3><p class="price">from €<span class="amount">9.90</span> for each parcel</p></article>
+    </div>
+  </section>
+
+  <section id="network">
+    <h2>Network</h2>
+    <div class="tiles">
+      <div class="tile"><strong>412</strong> lockers</div>
+      <div class="tile"><strong>96</strong> towns</div>
+      <div class="tile"><strong>3</strong> countries</div>
+      <div class="tile"><strong>24</strong> hours a day</div>
+    </div>
+  </section>
+
+  <section id="sources">
+    <h2>Sources</h2>
+    <ul class="src">
+      <li><a href="https://reviews.example.com/review/101">Review 101</a><a href="https://reviews.example.com/operator-a">Operator profile</a></li>
+      <li><a href="https://reviews.example.com/review/102">Review 102</a><a href="https://reviews.example.com/operator-a">Operator profile</a></li>
+      <li><a href="https://reviews.example.com/review/103">Review 103</a><a href="https://reviews.example.com/operator-a">Operator profile</a></li>
+      <li><a href="https://reviews.example.com/review/104">Review 104</a><a href="https://reviews.example.com/operator-a">Operator profile</a></li>
+      <li><a href="https://reviews.example.com/review/105">Review 105</a><a href="https://reviews.example.com/operator-a">Operator profile</a></li>
+      <li><a href="https://reviews.example.com/review/106">Review 106</a><a href="https://reviews.example.com/operator-a">Operator profile</a></li>
+    </ul>
+  </section>
+
+  <section class="tall" id="coverage"><h2>Coverage by country</h2><p>Sample text for a section that starts far down the page.</p></section>
+  <section class="tall" id="service"><h2>Service levels</h2><p>Sample text for a section that starts far down the page.</p></section>
+  <section class="tall" id="terms"><h2>Terms and conditions</h2><p>Sample text for a section that starts far down the page.</p></section>
+  <p class="last"><a href="mailto:desk@example.com">Write to the pricing desk</a></p>
+</main>
+<div class="bar"><button type="button">Get the weekly digest</button></div>
+</body>
+</html>

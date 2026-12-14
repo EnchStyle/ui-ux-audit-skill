@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixture C: a page that shows one view at a time</title>
+<!--
+  Acceptance fixture for uicheck.py (ui-ux-audit). Sample content.
+  The page shows one view at a time; the address (#overview, #prices, #reviews) chooses it and no element carries those names.
+  What a run must report:
+    - --views auto finds #prices and #reviews beside the opening view and measures each as its own screen
+    - the click census reports the navigation links as opening views, none as a broken anchor
+    - in #reviews, eight rows share two outgoing links: link-generic
+  What a run must NOT report (each of these is laid out correctly):
+    - focus-missing for the buttons inside the closed menu (they are not drawn, so they cannot take focus)
+    - control-obscured for the calendar marks (they pass under the pinned first column and come clear when the calendar is scrolled)
+    - grid-lone-item for the chart key (one-line labels wrap like text)
+    - card-rows for the date inside the wrapped sentence of each card
+-->
+<style>
+  :root { --ink: #1b2430; --muted: #4d5968; --line: #c9d1db; --bg: #f4f6f8; --card: #ffffff; --accent: #0b5cad; --focus: #b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 Arial, Helvetica, sans-serif; color: var(--ink); background: var(--bg); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: center; }
+  header strong { font-size: 18px; }
+  nav { display: flex; gap: 4px; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--ink); text-decoration: none; border-radius: 8px; }
+  nav a[aria-current="page"] { background: var(--accent); color: #fff; font-weight: 700; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 96px; }
+  .view { display: none; }
+  .view.on { display: block; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 16px; }
+  h2 { font-size: 20px; line-height: 1.3; margin: 32px 0 12px; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card h2 { font-size: 16px; margin: 0 0 8px; }
+  h1, h2 { text-wrap: balance; }
+  .card p { margin: 0; }
+  .nw { white-space: nowrap; }
+  .key { display: flex; flex-wrap: wrap; gap: 6px 18px; max-width: 420px; margin: 12px 0; font-size: 14px; color: var(--muted); }
+  .key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; background: var(--accent); }
+  .key .s2 { background: #a15c00; }
+  .key .s3 { background: #2f6b3a; }
+  .key .s4 { background: transparent; border: 2px solid var(--muted); }
+  .menu { display: inline-block; background: var(--card); border: 1px solid var(--line); border-radius: 8px; margin: 0 0 16px; }
+  .menu summary { min-height: 44px; padding: 10px 14px; cursor: pointer; }
+  .menu .opts { display: grid; gap: 4px; padding: 0 8px 8px; }
+  .menu button { min-height: 44px; padding: 0 12px; font: inherit; text-align: left; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+  .cal { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .cal-row { display: flex; width: 900px; border-top: 1px solid var(--line); }
+  .cal-row:first-child { border-top: 0; }
+  .cal-l { position: sticky; left: 0; z-index: 2; flex: 0 0 120px; padding: 14px 12px; background: var(--card); border-right: 1px solid var(--line); font-weight: 700; }
+  .cal-t { position: relative; flex: 1 1 auto; height: 52px; }
+  .mark { position: absolute; top: 4px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 8px; }
+  .mark::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
+  table { width: 100%; border-collapse: collapse; background: var(--card); }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .rows li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+  .rows p { margin: 0 0 4px; }
+  .rows a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
+  @media (max-width: 600px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <strong>Parcel market watch (sample)</strong>
+  <nav aria-label="Views">
+    <a href="#overview">Overview</a>
+    <a href="#prices">Prices</a>
+    <a href="#reviews">Reviews</a>
+  </nav>
+</header>
+<main>
+  <section class="view" id="v-overview">
+    <h1>Two price changes and eight new reviews this week</h1>
+    <details class="menu">
+      <summary>Filter by operator</summary>
+      <div class="opts">
+        <button type="button">Operator A</button>
+        <button type="button">Operator B</button>
+        <button type="button">Operator C</button>
+      </div>
+    </details>
+    <div class="cards">
+      <article class="card">
+        <h2>Operator A raised the small parcel price</h2>
+        <p>Checked on <span class="nw">2026-12-13</span> against the public price list.</p>
+      </article>
+      <article class="card">
+        <h2>Operator B started a free returns campaign</h2>
+        <p>The campaign page says it runs until the end of the month, applies to parcels sent from a locker and was last checked against the operator's own announcement on <span class="nw">2026-12-11</span> by a second read.</p>
+      </article>
+    </div>
+    <h2>Campaign calendar</h2>
+    <div class="key" aria-label="Key to the calendar">
+      <span><i class="s4"></i>Stated campaign period</span>
+      <span><i class="s2"></i>Gift or prize</span>
+      <span><i class="s1"></i>Price change</span>
+      <span><i class="s3"></i>Event</span>
+    </div>
+    <div class="cal" tabindex="0" role="region" aria-label="Campaign calendar, scrolls sideways">
+      <div class="cal-row">
+        <div class="cal-l">Operator A</div>
+        <div class="cal-t">
+          <a class="mark" href="#prices" style="left: 12px" aria-label="Operator A, price change, week 45"></a>
+          <a class="mark" href="#prices" style="left: 700px" aria-label="Operator A, price change, week 50"></a>
+        </div>
+      </div>
+      <div class="cal-row">
+        <div class="cal-l">Operator B</div>
+        <div class="cal-t">
+          <a class="mark" href="#prices" style="left: 40px" aria-label="Operator B, free returns, week 45"></a>
+          <a class="mark" href="#prices" style="left: 660px" aria-label="Operator B, free returns, week 50"></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-prices">
+    <h1>Prices: two changes</h1>
+    <table>
+      <thead><tr><th>Operator</th><th>Service</th><th class="num">Before, €</th><th class="num">Now, €</th></tr></thead>
+      <tbody>
+        <tr><td>Operator A</td><td>Small parcel, locker to locker</td><td class="num">2.49</td><td class="num">2.69</td></tr>
+        <tr><td>Operator B</td><td>Return from a locker</td><td class="num">1.99</td><td class="num">0.00</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="view" id="v-reviews">
+    <h1>Reviews: eight this week</h1>
+    <ul class="rows">
+      <li><p>The locker door did not open and nobody answered the phone.</p><a href="https://reviews.example.com/operator-a">Source</a></li>
+      <li><p>Parcel arrived a day early, the code came by text message.</p><a href="https://reviews.example.com/operator-a">Source</a></li>
+      <li><p>Courier left the parcel with a neighbour without asking.</p><a href="https://reviews.example.com/operator-a">Source</a></li>
+      <li><p>Refund for a lost parcel took five weeks.</p><a href="https://reviews.example.com/operator-a">Source</a></li>
+      <li><p>Easy to send from the app, the label printed at the locker.</p><a href="https://social.example.com/operator-b">Source</a></li>
+      <li><p>The locker was full twice in one week.</p><a href="https://social.example.com/operator-b">Source</a></li>
+      <li><p>Support answered within an hour and solved it.</p><a href="https://social.example.com/operator-b">Source</a></li>
+      <li><p>Tracking showed delivered while the parcel was still on the way.</p><a href="https://social.example.com/operator-b">Source</a></li>
+    </ul>
+  </section>
+</main>
+<script>
+  // The address chooses the view; section ids differ from the addresses, so the browser never jumps by itself.
+  var VIEWS = ['overview', 'prices', 'reviews'];
+  function show() {
+    var h = (location.hash || '#overview').slice(1), v = VIEWS.indexOf(h) >= 0 ? h : 'overview';
+    document.querySelectorAll('.view').forEach(function (s) { s.classList.toggle('on', s.id === 'v-' + v); });
+    document.querySelectorAll('nav a').forEach(function (a) { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', show);
+  show();
+</script>
+</body>
+</html>

@@ -11,6 +11,9 @@ such as /, /pricing, /product, /features, or the user saying so.
 
 Main task: a stranger understands the offer and takes the one main action.
 
+Questions to walk (replace with the brief's own): what is this and is it for me; what does it cost; why
+should I trust it; what happens after I press the button.
+
 Source of truth: find the page's single conversion goal first (the primary CTA). Judge every element
 by whether it advances that goal. If the goal is unclear from the page, that is the first finding.
 

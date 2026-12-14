@@ -11,6 +11,9 @@ printed rather than operated, use `profile-analytics-report.md`.
 
 Main task: see whether things are on track and act on what needs attention.
 
+Questions to walk (replace with the brief's own): what needs my attention now; is it better or worse than
+before; what is behind this number; who or what is affected; what do I do about it.
+
 Source of truth: the theme or token file and the table and chart components, if available. Most
 findings here route through `data-viz-tables.md`: treat its honesty rules as primary.
 

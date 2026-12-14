@@ -4,8 +4,9 @@
   python3 uicheck.py PAGE [PAGE ...] --out out/            web page: 360, 768 and 1280 px, first-screen and full shots
   python3 uicheck.py s1.html s2.html --device iphone --out out/   phone screens (iphone 390x844, android 412x915)
 
-PAGE is a local .html file or an http(s) address. Needs Python Playwright with Chromium; Pillow is optional (pixel
-sampling of text over images and gradients, and the strength of focus indicators).
+PAGE is a local .html file or an http(s) address; a local file may carry a query and a view (page.html?state=empty#prices).
+Needs Python Playwright with Chromium; Pillow is optional (pixel sampling of text over images and gradients, and the
+strength of focus indicators).
 
 Options
   --out DIR          write checks.json and screenshots there (or use --json FILE and --shots DIR separately)
@@ -16,6 +17,10 @@ Options
   --dark             also measure with the dark colour scheme (done automatically when the page has dark styles)
   --attr NAME=VALUE  also measure with this attribute set on <html> (themes switched by attribute, e.g. data-theme=dark)
   --states a,b       also measure PAGE?state=a ... (the build-mode convention for loading, empty and error states)
+  --views auto|#a,#b a page that shows one view at a time (tabs, sections switched by the address) is measured once per
+                     view, each as its own screen. "auto" finds them: links inside the navigation whose #address shows
+                     other content than the page opens with. Without it only the opening view is measured, and the
+                     output says so when the navigation points to addresses with nothing visible behind them.
   --print            also render with print styles
   --no-walk          skip the keyboard walk and the click census
   --fail-on a,b      exit with status 1 when any of these checks has items (for automated runs); "all" = every check
@@ -89,7 +94,7 @@ JS = r"""
    'widow', 'label-wrap', 'grid-lone-item', 'card-rows', 'tile-baseline', 'control-heights', 'segment-widths', 'radius-nested', 'edge-near-miss', 'pad-asymmetry',
    'media-ratios', 'icon-sizes', 'heading-proximity', 'gutter-drift', 'chip-heights', 'table-align', 'table-sticky', 'table-total', 'text-clipped',
    'text-spill', 'text-overlap', 'content-cut-off', 'line-length', 'placeholder-content', 'motion-reduce', 'hover-only', 'control-obscured',
-   'safe-area', 'input-zoom', 'zoom-blocked', 'false-feedback', 'lang-missing', 'type-scale-drift', 'page-overflow', 'section-rhythm', 'radius-drift', 'shadow-drift', 'nav-hidden'].forEach(k => out[k] = []);
+   'safe-area', 'input-zoom', 'zoom-blocked', 'false-feedback', 'lang-missing', 'type-scale-drift', 'page-overflow', 'section-rhythm', 'radius-drift', 'shadow-drift', 'nav-hidden', 'link-generic', 'scroll-depth'].forEach(k => out[k] = []);
   out._sample = []; out._pointer = [];
 
   // ---- document basics
@@ -235,13 +240,18 @@ JS = r"""
     if (layoutParent && els.length >= 3 && rows.length >= 2) { const first = rows[0].els, last = rows[rows.length - 1].els;
       if (last.length === 1 && first.length >= 2) { const w0 = rc(first[0]).width, wl = rc(last[0]).width, lr = rc(last[0]);
         const shares = [...parent.children].some(k => k !== last[0] && vis(k) && rc(k).top < lr.bottom - 4 && rc(k).bottom > lr.top + 4);   // another child of any kind fills the row
-        if (wl < w0 * 1.3 && !shares) out['grid-lone-item'].push({sel: sel(parent), items: els.length, per_row: first.length, item: txt(last[0]).slice(0, 30)}); } }
+        const lh = e => parseFloat(cs(e).lineHeight) || 1.4 * parseFloat(cs(e).fontSize), ws = els.map(e => rc(e).width);
+        const labelRun = !ps.display.includes('grid') && Math.max(...ws) - Math.min(...ws) > 2 && els.every(e => !hasBox(e) && rc(e).height <= 1.7 * lh(e));   // one-line labels of their own widths with no box (a chart key, a row of facts) wrap like text: the last line may hold one
+        if (wl < w0 * 1.3 && !shares && !labelRun) out['grid-lone-item'].push({sel: sel(parent), items: els.length, per_row: first.length, item: txt(last[0]).slice(0, 30)}); } }
     for (const row of rows) { if (row.els.length < 2) continue; const cards = row.els; const boxy = cards.every(c => hasBox(c) || c.children.length >= 2);
       if (boxy && rc(cards[0]).height > 60) {
         const sig = c => [...c.querySelectorAll('*')].filter(vis).filter(d => d.tagName === 'svg' || !d.closest('svg')).filter(d => d.children.length === 0 || isInter(d) || d.tagName === 'IMG' || d.tagName === 'svg').map(d => ({d, k: d.tagName + '.' + [...d.classList].sort().join('.')}));
         const sigs = cards.map(sig); const once = k => sigs.every(s => s.filter(y => y.k === k).length === 1);
         const common = [...new Set(sigs[0].map(x => x.k))].filter(once); let worst = null; const tops0 = cards.map(c => rc(c).top);
-        for (const k of common) { const rel = sigs.map((s, i) => rc(s.find(y => y.k === k).d).top - tops0[i]); const spread = Math.max(...rel) - Math.min(...rel);
+        const inText = d => /^inline/.test(cs(d).display) && !!d.parentElement && [...d.parentElement.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+        const wrapped = d => { const p = d.parentElement, l = parseFloat(cs(p).lineHeight) || 1.4 * parseFloat(cs(p).fontSize); return rc(p).height > 1.6 * l; };
+        for (const k of common) { const ds = sigs.map(s => s.find(y => y.k === k).d); if (ds.every(inText) && ds.some(wrapped)) continue;   // a word, date or link inside text that wraps moves with the wrapping, not with the card
+          const rel = ds.map((d, i) => rc(d).top - tops0[i]); const spread = Math.max(...rel) - Math.min(...rel);
           if (spread > 4 && (!worst || spread > worst.spread)) worst = {part: k.toLowerCase(), spread: Math.round(spread), sample: txt(sigs[0].find(y => y.k === k).d).slice(0, 24)}; }
         const bigs = cards.map(c => { let best = null, bs = 0; for (const d of c.querySelectorAll('*')) { if (!vis(d) || ![...d.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue; const f = parseFloat(cs(d).fontSize); if (f > bs) { bs = f; best = d; } } return best ? {d: best, f: bs} : null; });
         if (bigs.every(Boolean) && bigs.every(b => Math.abs(b.f - bigs[0].f) < 0.5 && /\d/.test(b.d.textContent) && b.d.textContent.trim().length <= 14) && bigs[0].f >= 20) { const bots = bigs.map(b => rc(b.d).bottom), sp = Math.max(...bots) - Math.min(...bots);
@@ -364,7 +374,13 @@ JS = r"""
       el.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'}); const r = rc(el); if (r.width < 2 || r.height < 2) continue; const px = Math.min(VW - 1, Math.max(0, r.left + r.width / 2)), py = r.top + r.height / 2; if (py < 0 || py > VH) continue;
       const hit = document.elementFromPoint(px, py); if (!hit || hit === el || el.contains(hit) || hit.contains(el)) continue; if (hit.closest('label') && hit.closest('label').contains(el)) continue;
       let f = hit; while (f && f !== document.body && !/(fixed|sticky)/.test(cs(f).position)) f = f.parentElement;
-      if (f && f !== document.body) out['control-obscured'].push({sel: sel(el), text: txt(el).slice(0, 30), covered_by: sel(f), note: 'still covered when scrolled as far as the page allows'}); }
+      if (f && f !== document.body) { let clear = false; const anc = [];
+        for (let s = el.parentElement; s && s !== document.body && s !== document.documentElement; s = s.parentElement) if (s.scrollWidth > s.clientWidth + 1 || s.scrollHeight > s.clientHeight + 1) anc.push([s, s.scrollLeft, s.scrollTop]);
+        if (anc.length) {   // inside a box that scrolls on its own (a wide table or calendar with a pinned first column) the control comes clear when that box is scrolled
+          for (const inline of ['center', 'end', 'start']) { el.scrollIntoView({block: 'center', inline, behavior: 'instant'}); const q = rc(el), qx = q.left + q.width / 2, qy = q.top + q.height / 2; if (qx < 0 || qx > VW - 1 || qy < 0 || qy > VH) continue;
+            const h2 = document.elementFromPoint(qx, qy); if (h2 && (h2 === el || el.contains(h2) || h2.contains(el))) { clear = true; break; } }
+          for (const [s, l, t] of anc) { s.scrollLeft = l; s.scrollTop = t; } }
+        if (!clear) out['control-obscured'].push({sel: sel(el), text: txt(el).slice(0, 30), covered_by: sel(f), note: 'still covered when scrolled as far as the page and the boxes around it allow'}); } }
     scrollTo(0, document.documentElement.scrollHeight); let n = 0;
     for (const el of seen) { if (!el.isConnected || n >= 4) continue; const r = rc(el); if (r.bottom <= 0 || r.top >= VH || r.width < 4) continue; let fx = el; while (fx && fx !== document.body && !/(fixed|sticky)/.test(cs(fx).position)) fx = fx.parentElement; if (fx && fx !== document.body) continue;
       const hit = document.elementFromPoint(Math.min(VW - 1, Math.max(0, r.left + Math.min(r.width, 40) / 2)), r.top + r.height / 2); if (!hit || hit === el || el.contains(hit) || hit.contains(el)) continue;
@@ -375,6 +391,36 @@ JS = r"""
     const chk = (e, edge) => { const items = [...(isInter(e) ? [e] : []), ...e.querySelectorAll(INTER)].filter(vis).filter(c => !skipLink(c)); for (const c of items) { const r = rc(c); const ov = edge === 'bottom' ? r.bottom - (VH - ib) : it - r.top; if (ov > 2) { out['safe-area'].push({sel: sel(c), edge, inside_unsafe_zone_px: Math.round(ov), bar: sel(e), text: txt(c).slice(0, 20) || c.getAttribute('aria-label')}); return; } } };
     for (const e of fixed) { const r = rc(e); if (ib && r.bottom > VH - ib + 2 && r.top > VH / 2) chk(e, 'bottom'); if (it && r.top < it - 2 && r.bottom < VH / 2) chk(e, 'top'); }
     if (it && scrollY === 0) for (const el of seen) { if (!el.isConnected) continue; const r = rc(el); if (r.top < it - 2 && r.bottom > 0 && r.height < 200 && !el.closest('[data-uic-skip]') && !skipLink(el) && !clippedAt(el, r.left + Math.min(r.width, 40) / 2, r.top + r.height / 2)) { let f = el; while (f && f !== document.body && !/(fixed|sticky)/.test(cs(f).position)) f = f.parentElement; if (f && f !== document.body) continue; out['safe-area'].push({sel: sel(el), edge: 'top', inside_unsafe_zone_px: Math.round(it - r.top), text: txt(el).slice(0, 30)}); break; } } }
+
+  // ---- rows of one list that have no outgoing link of their own: every link in the row is also the link of two or more other rows
+  { const sigOf = e => e.tagName + '.' + [...e.classList].sort().join('.'); const nSame = new WeakMap();
+    const same = e => { if (nSame.has(e)) return nSame.get(e); const k = sigOf(e); let n = 0; for (const s of e.parentElement.children) if (sigOf(s) === k) n++; nSame.set(e, n); return n; };
+    const ext = a => { try { const u = new URL(a.getAttribute('href'), location.href); return /^https?:$/.test(u.protocol) && (location.protocol === 'file:' || u.origin !== location.origin) ? u.href.replace(/#.*$/, '') : null; } catch (e) { return null; } };
+    const rowOf = a => { for (let e = a.parentElement; e && e !== document.body; e = e.parentElement) { if (!e.parentElement || /^(TD|TH)$/.test(e.tagName) || /^(inline|contents|table-cell)/.test(cs(e).display)) continue; if (same(e) >= 5) return e; } return null; };
+    const sets = new Map();   // list -> row -> addresses
+    for (const a of document.querySelectorAll('a[href]')) { const u = ext(a); if (!u) continue; const row = rowOf(a); if (!row) continue; const p = row.parentElement;
+      if (!sets.has(p)) sets.set(p, new Map()); const m = sets.get(p); if (!m.has(row)) m.set(row, new Map()); if (!m.get(row).has(u)) m.get(row).set(u, (a.innerText || a.textContent || a.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 30)); }
+    for (const [p, m] of sets) { if (m.size < 5) continue; const count = new Map(), label = new Map();
+      for (const links of m.values()) for (const [u, t] of links) { count.set(u, (count.get(u) || 0) + 1); if (!label.has(u)) label.set(u, t); }
+      const noOwn = [...m.entries()].filter(([row, links]) => [...links.keys()].every(u => count.get(u) >= 3)).map(([row]) => row); if (noOwn.length < 3) continue;
+      const top = [...count.entries()].filter(([u, n]) => n >= 3).sort((x, y) => y[1] - x[1]).slice(0, 3);
+      const drawn = !p.checkVisibility || p.checkVisibility();
+      out['link-generic'].push({sel: sel(p), list_drawn: drawn, ...(drawn ? {} : {where: 'in a part of the page that is not shown as it opens'}), rows_with_an_outgoing_link: m.size, rows_with_no_link_of_their_own: noOwn.length, addresses_shared: [...count.values()].filter(n => n >= 3).length,
+        most_shared: top.map(([u, n]) => ({address: u.slice(0, 80), rows: n, link_text: label.get(u)})), sample_rows: noOwn.slice(0, 2).map(e => (e.innerText || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50))}); } }
+
+  // ---- page length in screens; sections that start beyond the third screen with no link from the first screen or a menu
+  { const H = document.documentElement.scrollHeight, y0 = scrollY; out._doc.page_px = H; out._doc.screen_px = VH; out._doc.screens = Math.round(10 * H / VH) / 10;
+    const byId = h => { try { return document.getElementById(decodeURIComponent(h.slice(1))); } catch (e) { return null; } };
+    if (H > 3 * VH) { const tg = new Set();
+      for (const a of document.querySelectorAll('a[href^="#"]')) { const h = a.getAttribute('href'); if (h.length < 2) continue;
+        if (!(a.closest('nav, [role=navigation], header, [role=menu], [role=tablist], details, dialog, aside') || (vis(a) && rc(a).top + y0 < VH))) continue; const t = byId(h); if (t) tg.add(t); }
+      const led = h => { for (const t of tg) { if (t === h || h.contains(t) || t.nextElementSibling === h || (t.contains(h) && t.querySelector('h2') === h)) return true; } return false; };
+      const far = [...document.querySelectorAll('h2')].filter(h => vis(h) && !h.closest('nav, header, footer, dialog, [role=dialog]') && rc(h).top + y0 > 3 * VH), lost = far.filter(h => !led(h));
+      if (lost.length) out['scroll-depth'].push({screens: out._doc.screens, page_px: H, screen_px: VH, sections_starting_beyond_the_third_screen: far.length, with_no_link_from_the_first_screen_or_a_menu: lost.length, examples: lost.slice(0, 6).map(h => txt(h).slice(0, 40))}); }
+    // navigation links to an #address with nothing visible behind it: views that only the address or a press opens
+    const vl = [], seenH = new Set(); const navLink = a => !!a.closest('nav, [role=navigation], [role=tablist]') || a.getAttribute('role') === 'tab' || (!!a.closest('header') && !a.closest('p, h1, h2, h3, h4, h5, h6') && (a.closest('ul, ol') || a.parentElement).querySelectorAll('a[href^="#"]').length >= 3);   // a link of the navigation, or one of a row of links in the header: not a link inside the text
+    for (const a of document.querySelectorAll('a[href^="#"]')) { const h = a.getAttribute('href'); if (h.length < 2 || seenH.has(h) || !navLink(a)) continue; seenH.add(h); const t = byId(h); if (!t || (t.checkVisibility && !t.checkVisibility())) vl.push(h); }
+    out._doc.view_links = vl.slice(0, 12); out._doc.tabs_without_address = [...document.querySelectorAll('[role=tab]')].filter(e => !(e.tagName === 'A' && /^#./.test(e.getAttribute('href') || ''))).length; }
 
   // ---- census (tokens and design signals)
   const radii = {}, radKind = {}, shadows = {}, pads = [], bgCols = {}, strokes = {}; let gradients = 0, blurs = 0, glows = 0, pills = 0, eyebrows = 0, centred = 0, blocksN = 0;
@@ -436,7 +482,7 @@ JS = r"""
 """
 
 SNAP = r"""
-() => { const vis = e => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.visibility !== 'hidden' && s.display !== 'none' && parseFloat(s.opacity) > 0.05 && r.width > 0 && r.height > 0; };
+() => { const vis = e => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.visibility !== 'hidden' && s.display !== 'none' && parseFloat(s.opacity) > 0.05 && r.width > 0 && r.height > 0 && (!e.checkVisibility || e.checkVisibility()); };
   const texts = {}; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let i = 0;
   while (w.nextNode()) { const n = w.currentNode, t = n.textContent.trim(); if (!t) continue; const p = n.parentElement; if (!p || ['SCRIPT', 'STYLE'].includes(p.tagName) || !vis(p)) continue;
     let path = '', e = p, d = 0; while (e && e !== document.body && d < 6) { path = e.tagName + (e.id ? '#' + e.id : '') + ':' + [...(e.parentElement ? e.parentElement.children : [])].indexOf(e) + '/' + path; e = e.parentElement; d++; }
@@ -456,7 +502,7 @@ SNAP = r"""
 """
 
 CONTROLS = r"""
-() => { const vis = e => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.visibility !== 'hidden' && s.display !== 'none' && parseFloat(s.opacity) > 0.05 && r.width > 0 && r.height > 0; };
+() => { const vis = e => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.visibility !== 'hidden' && s.display !== 'none' && parseFloat(s.opacity) > 0.05 && r.width > 0 && r.height > 0 && (!e.checkVisibility || e.checkVisibility()); };
   const seen = {}, out = []; let i = 0;
   for (const e of document.querySelectorAll('button, select, summary, input[type=checkbox], input[type=radio], input[type=submit], [role=button], [role=tab], [role=switch], a[href]')) { if (!vis(e) || e.disabled) continue;
     const href = e.tagName === 'A' ? e.getAttribute('href') : null; if (href && /^(https?:|mailto:|tel:)/.test(href)) continue;
@@ -614,12 +660,60 @@ STICKY = r"""
 
 
 def uri(page):
+    """Address of a page. A local file may carry a query and a view: page.html?state=empty#prices."""
     if re.match(r'^https?://', page):
         return page
-    p = pathlib.Path(page.split('?')[0]).resolve()
+    if os.path.exists(page):      # a file whose own name holds ? or #
+        return pathlib.Path(page).resolve().as_uri()
+    m = re.match(r'^([^?#]*)(\?[^#]*)?(#.*)?$', page)
+    p = pathlib.Path(m.group(1)).resolve()
     if not p.exists():
-        sys.exit(f'uicheck: file not found: {page}')
-    return p.as_uri() + ('?' + page.split('?', 1)[1] if '?' in page else '')
+        sys.exit(f'uicheck: file not found: {m.group(1)}')
+    return p.as_uri() + (m.group(2) or '') + (m.group(3) or '')
+
+
+def with_query(url, q):
+    """Add a query to an address, in front of its #view."""
+    base, _, frag = url.partition('#')
+    return base + ('&' if '?' in base else '?') + q + ('#' + frag if frag else '')
+
+
+VIEW_LINKS = r"""() => { const out = [], seen = new Set(); const navLink = a => !!a.closest('nav, [role=navigation], [role=tablist]') || a.getAttribute('role') === 'tab' || (!!a.closest('header') && !a.closest('p, h1, h2, h3, h4, h5, h6') && (a.closest('ul, ol') || a.parentElement).querySelectorAll('a[href^="#"]').length >= 3);   // a link of the navigation, or one of a row of links in the header: not a link inside the text
+  for (const a of document.querySelectorAll('a[href^="#"]')) {
+    const h = a.getAttribute('href'); if (h.length < 2 || seen.has(h) || !navLink(a)) continue; seen.add(h);
+    out.push({hash: h, label: (a.innerText || a.getAttribute('aria-label') || a.getAttribute('title') || '').trim().replace(/\s+/g, ' ').slice(0, 40)}); if (out.length >= 16) break; }
+  return out; }"""
+SHOWN = r"""() => { const t = (document.body.innerText || '').replace(/\s+/g, ' ').trim(); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return t.length + ':' + h; }"""
+PRESS = r"""h => { const a = [...document.querySelectorAll('a[href]')].find(a => a.getAttribute('href') === h); if (a) a.click(); return !!a; }"""
+
+
+def find_views(b, url, w, h):
+    """Views of one page that have an address of their own: links inside the navigation whose #address, opened afresh,
+    shows other text than the page opens with. A link that changes the page only when pressed is a view without an address."""
+    out = {'views': [], 'opens_only_when_pressed': [], 'note': None}
+    ctx = b.new_context(viewport={'width': w, 'height': h}, reduced_motion='reduce'); pg = ctx.new_page()
+    def shown(u):
+        pg.goto('about:blank'); pg.goto(u, wait_until='load', timeout=45000); pg.wait_for_timeout(400); return pg.evaluate(SHOWN)
+    try:
+        s0 = shown(url); links = pg.evaluate(VIEW_LINKS)
+        if shown(url) != s0:
+            out['note'] = 'the text of the page differs from one load to the next, so views cannot be told apart: name them, --views "#a,#b"'; ctx.close(); return out
+        seen = {s0}
+        for ln in links:
+            s = shown(url + ln['hash'])
+            if s != s0:
+                if s not in seen:
+                    seen.add(s); out['views'].append(ln)
+                continue
+            shown(url)
+            if pg.evaluate(PRESS, ln['hash']):
+                pg.wait_for_timeout(350)
+                if pg.evaluate(SHOWN) != s0:
+                    out['opens_only_when_pressed'].append(ln)
+    except Exception as e:
+        out['note'] = 'could not look for views: ' + str(e).splitlines()[0][:100]
+    ctx.close()
+    return out
 
 
 def sample_contrast(pg, r):
@@ -682,7 +776,7 @@ def confirm_listeners(pg, cdp, r):
 def focus_check(pg):
     """Every focusable element (up to 60, at least one of each look): does anything visible change on keyboard focus, and how strongly?"""
     total = pg.evaluate(r"""() => { const all = [...document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex]:not([tabindex="-1"])')]
-        .filter(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && !e.disabled; });
+        .filter(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && !e.disabled && (!e.checkVisibility || e.checkVisibility()); });   // checkVisibility: nothing inside a closed <details> or other content that is not drawn can take focus
       const sig = e => e.tagName + '.' + [...e.classList].sort().join('.'); const seen = {}; const pick = [];
       for (const e of all) { const k = sig(e); seen[k] = (seen[k] || 0) + 1; if (seen[k] <= 2) pick.push(e); }
       for (const e of all) { if (pick.length >= 60) break; if (!pick.includes(e)) pick.push(e); }
@@ -690,7 +784,7 @@ def focus_check(pg):
     missing, weak, errors = [], [], 0
     for i in range(total['tested']):
         try:
-            loc = pg.locator(f'[data-uichk="{i}"]'); loc.scroll_into_view_if_needed(timeout=1500); pg.mouse.move(0, 0); pg.wait_for_timeout(30)
+            loc = pg.locator(f'[data-uichk="{i}"]'); loc.evaluate("e => e.scrollIntoView({block: 'center', inline: 'center', behavior: 'instant'})"); pg.mouse.move(0, 0); pg.wait_for_timeout(30)      # the middle of the screen, clear of fixed and sticky bars: what is compared is the focus style, not where the page happened to stand
             pg.evaluate(f'''(() => {{ const e = document.querySelector('[data-uichk="{i}"]'); const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
                 const hid = r.width * r.height < 16 || parseFloat(s.opacity) < 0.05 || (s.clip !== 'auto' && s.clip !== ''); let t = null;
                 if (hid) t = e.closest('label') || (e.id && document.querySelector('label[for="' + e.id + '"]')) || e.parentElement;
@@ -710,7 +804,9 @@ def focus_check(pg):
                 continue      # it moves into view when focused (a skip link): that is its visible focus change
             name = pg.evaluate(f'''(() => {{ const e = document.querySelector('[data-uichk="{i}"]'); return (e.id ? '#' + e.id : e.tagName.toLowerCase() + (e.classList.length ? '.' + [...e.classList].slice(0,2).join('.') : '')) + ' "' + (e.innerText || e.getAttribute('aria-label') || e.getAttribute('placeholder') || '').trim().slice(0,30) + '"'; }})()''')
             if a == b:
-                missing.append(name)
+                cov = pg.evaluate(f'''(() => {{ const e = document.querySelector('[data-uichk="{i}"]'); const r = e.getBoundingClientRect(); const h = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), r.top + r.height / 2);
+                    if (!h || h === e || e.contains(h) || h.contains(e)) return null; for (let f = h; f && f !== document.body; f = f.parentElement) if (/(fixed|sticky)/.test(getComputedStyle(f).position)) return f.tagName.toLowerCase() + (f.id ? '#' + f.id : f.classList.length ? '.' + f.classList[0] : ''); return null; }})()''')
+                missing.append(name + (f' (lies under {cov} wherever the page is scrolled: a focus style could not be seen there)' if cov else ''))
             elif Image is not None:
                 ia, ib = Image.open(io.BytesIO(a)).convert('RGB'), Image.open(io.BytesIO(b)).convert('RGB')
                 if ia.size == ib.size:
@@ -732,7 +828,7 @@ def focus_check(pg):
 
 def tab_walk(pg):
     """Press Tab through the page: order, stops that cannot be seen, loops."""
-    seq, jumps, unseen = [], [], []
+    seq, jumps, unseen, under = [], [], [], []
     n = min(pg.evaluate("document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex]:not([tabindex=\"-1\"])').length") + 3, 90)
     pg.evaluate("document.activeElement && document.activeElement.blur(); window.scrollTo(0,0); document.body.setAttribute('tabindex','-1'); document.body.focus(); document.body.removeAttribute('tabindex')")
     prev = None; repeats = 0; blanks = 0; parts_seen = 0
@@ -741,7 +837,10 @@ def tab_walk(pg):
         cur = pg.evaluate(r"""() => { const e = document.activeElement; if (!e || e === document.body) return null; const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
             return {key: (e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + [...e.classList].join('.')) + '|' + (e.innerText || e.value || e.getAttribute('aria-label') || '').trim().slice(0, 24), y: Math.round(r.top + scrollY + (() => { let t = 0; for (let a = e.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) t += a.scrollTop || 0; return t; })()), x: Math.round(r.left),
                     parts: /^(date|time|datetime-local|month|week)$/.test(e.type || ''), pinned: (() => { for (let a = e; a && a !== document.body; a = a.parentElement) if (/(fixed|sticky)/.test(getComputedStyle(a).position)) return true; return false; })(),
-                    scroller: (() => { for (let a = e.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) { if (/(auto|scroll)/.test(getComputedStyle(a).overflowY) && a.scrollHeight > a.clientHeight + 4) return a.tagName + '.' + a.className + '#' + a.id; } return ''; })(), seen: r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && parseFloat(s.opacity) > 0.05}; }""")
+                    scroller: (() => { for (let a = e.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) { if (/(auto|scroll)/.test(getComputedStyle(a).overflowY) && a.scrollHeight > a.clientHeight + 4) return a.tagName + '.' + a.className + '#' + a.id; } return ''; })(), seen: r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && parseFloat(s.opacity) > 0.05,
+                    under: (() => { const x = Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), y = r.top + r.height / 2; if (r.width < 2 || r.height < 2 || y < 0 || y > innerHeight) return null; const h = document.elementFromPoint(x, y);
+                      if (!h || h === e || e.contains(h) || h.contains(e) || (h.closest('label') && h.closest('label').contains(e))) return null;
+                      for (let f = h; f && f !== document.body; f = f.parentElement) if (/(fixed|sticky)/.test(getComputedStyle(f).position)) return f.tagName.toLowerCase() + (f.id ? '#' + f.id : f.classList.length ? '.' + f.classList[0] : ''); return null; })()}; }""")
         if cur is None:
             blanks += 1
             if seq or blanks > 2:
@@ -759,10 +858,12 @@ def tab_walk(pg):
             break
         if not cur['seen']:
             unseen.append(cur['key'])
+        elif cur.get('under') and not cur.get('pinned'):      # the browser brought the stop into the screen, but a bar lies over it
+            under.append({'stop': cur['key'], 'under': cur['under']})
         if prev and cur['y'] < prev['y'] - 120 and not cur.get('pinned') and not prev.get('pinned') and cur.get('scroller') == prev.get('scroller'):      # same scrolling area, lower stop first
             jumps.append({'from': prev['key'], 'to': cur['key'], 'up_px': prev['y'] - cur['y']})
         seq.append(cur); prev = cur
-    return {'stops': len(seq), 'order': [s['key'] for s in seq][:60], 'backward_jumps': jumps[:8], 'stops_not_visible': unseen[:8], 'stuck_on': prev['key'] if repeats >= 2 else None}
+    return {'stops': len(seq), 'order': [s['key'] for s in seq][:60], 'backward_jumps': jumps[:8], 'stops_not_visible': unseen[:8], 'stops_under_a_bar': under[:8], 'stuck_on': prev['key'] if repeats >= 2 else None}
 
 
 def click_census(ctx, url, quiet_wait=350):
@@ -774,6 +875,8 @@ def click_census(ctx, url, quiet_wait=350):
     pg.on('download', lambda d: downloads.append(d.suggested_filename))
     pg.on('request', lambda q: requests.append(q.method + ' ' + q.url[:60]) if q.method != 'GET' or q.resource_type in ('fetch', 'xhr') else None)
     def load():
+        if '#' in url:      # the browser does not load the same address with a #view again: leave the page first, so that every control meets a fresh copy
+            pg.goto('about:blank')
         pg.goto(url); pg.wait_for_timeout(250)
         return pg.evaluate(CONTROLS)
     try:
@@ -825,8 +928,11 @@ def click_census(ctx, url, quiet_wait=350):
                 if c['href'] and c['href'].startswith('#'):
                     if len(c['href']) == 1:
                         rec['effect'] = 'href="#" (inert)'; res.append(rec); continue
-                    if not c['target_exists']:
-                        rec['effect'] = f'target {c["href"]} does not exist'; rec['broken_anchor'] = True; res.append(rec); continue
+                    if not c['target_exists']:      # no element of that name: on a page that switches views by address, pressing the link changes what is shown
+                        b0 = pg.evaluate(SNAP); loc.scroll_into_view_if_needed(timeout=1500); loc.click(timeout=2500); pg.wait_for_timeout(quiet_wait); dv = diff(b0, pg.evaluate(SNAP))
+                        if dv['text_changed'] or dv['text_added'] or dv['text_removed'] or dv['lists_changed']:
+                            rec['effect'] = f'opens the view {c["href"]}'; rec['opens_view'] = True; res.append(rec); continue
+                        rec['effect'] = f'target {c["href"]} does not exist'; rec['broken_anchor'] = True; rec['_unchanged'] = True; res.append(rec); continue
                     rec['goes_to'] = c['href']; rec['target_heading'] = c['target_heading']
                     lw = set(re.findall(r'[a-z]{3,}', c['label'].lower())); tw = set(re.findall(r'[a-z]{3,}', ((c['target_heading'] or '') + ' ' + (c['target_id'] or '')).lower()))
                     if lw and tw and not (lw & tw) and not any(a[:4] == b[:4] for a in lw for b in tw) and not re.search(r'\b(skip|top|back|menu|close|more|next|previous)\b', c['label'].lower()) and (c['target_id'] or '').lower() not in ('top', 'main', 'content', 'home', 'start', 'page'):
@@ -886,6 +992,12 @@ def click_census(ctx, url, quiet_wait=350):
             res.append(rec)
         except Exception as e:
             res.append({'control': c.get('label'), 'kind': c.get('kind'), 'not_operated': str(e).splitlines()[0][:90]})
+    if any(r.get('opens_view') for r in res):      # the page switches views by address: one link that changes nothing is the link to the view already shown
+        for r in res:
+            if r.get('_unchanged'):
+                r.pop('broken_anchor', None); r['effect'] = r['effect'].replace('does not exist', 'is the view already shown'); break
+    for r in res:
+        r.pop('_unchanged', None)
     pg.close()
     return res
 
@@ -953,6 +1065,8 @@ def fit_pass(b, url, w, h, css=None, device=None, insets=None):
         if css:
             pg.add_style_tag(content=css); pg.evaluate('document.fonts.ready.then(() => 1)')
         pg.wait_for_timeout(450)
+        if '#' in url:
+            pg.evaluate("window.scrollTo({left: 0, top: 0, behavior: 'instant'})")
         opts = {'touchMin': (DEVICES[device]['touch'] if device else (44 if w <= 480 else 0)), 'device': device, 'obscured': bool(device) or w <= 480, 'insets': insets if device else None, 'vh': h}
         r = pg.evaluate(JS, opts); merge_fit(r, pg.evaluate(FIT, opts))
     except Exception as e:
@@ -1077,6 +1191,8 @@ def measure(b, url, w, h, a, scheme, attr=None, shots=None, tag='', print_media=
     except Exception as e:
         ctx.close(); sys.exit(f'uicheck: could not open {url}: {str(e).splitlines()[0][:120]}')
     pg.wait_for_timeout(500)
+    if '#' in url:      # the browser, or the page's own script, may have jumped down: measure from the top, where nothing lies under a pinned bar
+        pg.evaluate("window.scrollTo({left: 0, top: 0, behavior: 'instant'})")
     if print_media:
         pg.emulate_media(media='print')
     if attr:
@@ -1087,7 +1203,7 @@ def measure(b, url, w, h, a, scheme, attr=None, shots=None, tag='', print_media=
     r = pg.evaluate(JS, opts); merge_fit(r, pg.evaluate(FIT, opts))
     sample_contrast(pg, r); confirm_listeners(pg, cdp, r)
     if print_media:   # paper changes what is cut off, hidden or unreadable; sizes and spacing are compared on screen, where points and pixels do not mix
-        for k in ('type-scale-drift', 'section-rhythm', 'radius-drift', 'shadow-drift', 'edge-near-miss'):
+        for k in ('type-scale-drift', 'section-rhythm', 'radius-drift', 'shadow-drift', 'edge-near-miss', 'scroll-depth'):
             r[k] = []
     if errs:
         r['_errors'] = r.get('_errors', []) + ['script error on the page: ' + e for e in errs[:3]]
@@ -1137,8 +1253,18 @@ def run(pages, a):
                 b2 = p.chromium.launch(ignore_default_args=['--hide-scrollbars'])
             except Exception:
                 b2 = None
+        targets = []      # (name in the output, address): a page, or one view of a page
         for page in pages:
-            url = uri(page); passes = {}; widest = max(widths)
+            url = uri(page); want = getattr(a, 'views', None)
+            if not want or '#' in url.rsplit('/', 1)[-1]:
+                targets.append((page, url, False)); continue
+            if want == 'auto':
+                fv = find_views(b, url, max(widths), a.height or VIEW_H.get(max(widths), 800)); res.setdefault('views', {})[page] = fv
+                targets.append((page, url, True)); targets += [(page + v['hash'], url + v['hash'], True) for v in fv['views']]
+            else:
+                targets += [(page + v, url + v, True) for v in ['#' + x.strip().lstrip('#') for x in want.split(',') if x.strip()]]
+        for page, url, by_view in targets:
+            passes = {}; widest = max(widths)
             for w in widths:
                 h = a.height or (DEVICES[dev]['h'] if dev and w == DEVICES[dev]['w'] else VIEW_H.get(w, 800))
                 passes[f'{w}'] = measure(b, url, w, h, a, 'light', shots=a.shots, device=dev, insets=insets, do_focus=(w == widest))
@@ -1166,7 +1292,7 @@ def run(pages, a):
                 h = a.height or (DEVICES[dev]['h'] if dev and w == DEVICES[dev]['w'] else VIEW_H.get(w, 800))
                 passes[f'{w}{tag}'] = measure(b, url, w, h, a, scheme, attr=attr, shots=a.shots, tag=tag, device=dev, insets=insets)
             for st in (a.states.split(',') if a.states else []):
-                su = url + ('&' if '?' in url else '?') + 'state=' + st
+                su = with_query(url, 'state=' + st)
                 for w in sorted({widths[0], widest}):
                     passes[f'{w}_state-{st}'] = measure(b, su, w, VIEW_H.get(w, 800), a, 'light', shots=a.shots, tag='_state-' + st, device=dev, insets=insets)
             if a.print_media:
@@ -1188,6 +1314,10 @@ def run(pages, a):
                     sp = fit_pass(b2, url, w, vh(w)); px = (sp.get('_fit') or {}).get('env', {}).get('scrollbar_px'); res['environment']['scrollbar_px_scrollbar_pass'] = px
                     if px:
                         passes[f'{w}_scrollbars'] = only_new(sp, passes[str(w)], f'only with scrollbars that take {px}px, as on Windows and Linux desktops')
+            if by_view:      # every view is measured: a list is reported by the view that draws it
+                for r in passes.values():
+                    if r.get('link-generic'):
+                        r['link-generic'] = [i for i in r['link-generic'] if i.get('list_drawn', True)]
             rec = {'address': url, 'passes': passes, 'dark_styles_detected': bool(dark_styles), 'dark_measured': bool(a.dark or dark_styles), 'fit': fitrec}
             if not a.no_walk:
                 w = DEVICES[dev]['w'] if dev else widest
@@ -1209,10 +1339,13 @@ def run(pages, a):
         except Exception as e:
             res['regression'] = {'error': f'could not read the baseline {a.baseline}: {str(e)[:80]}'}
     # cross-page drift (flows): the same tokens on every screen
-    if len(pages) > 1:
+    docs = {}
+    for page, rec in res['pages'].items():      # the views of one document share its style sheets: what differs between them is which components each one shows
+        docs.setdefault(rec['address'].split('#')[0], page)
+    if len(docs) > 1:
         tok = {}
-        for page, rec in res['pages'].items():
-            c = rec['passes'][str(widths[0])]['_census']
+        for page in docs.values():
+            rec = res['pages'][page]; c = rec['passes'][str(widths[0])]['_census']
             tok[page] = {'families': sorted(c['font_families']), 'radii': sorted(c['radii']), 'sizes': sorted(c['font_sizes'], key=float), 'shadows': c['shadows']}
         drift = {}
         for k in ('families', 'radii', 'sizes', 'shadows'):
@@ -1231,6 +1364,13 @@ def checks_of(r):
 
 def render(res, quiet=False, limit=6):
     L = []
+    for page, fv in (res.get('views') or {}).items():
+        if fv.get('note'):
+            L.append(f"views of {page}: {fv['note']}")
+        else:
+            L.append(f"views of {page}: {len(fv['views'])} beside the opening view" + (': ' + ', '.join(f"{v['hash']} ({v['label']})" for v in fv['views']) + '. Each is measured below as its own screen.' if fv['views'] else ' (no link in the navigation opens other content by its address).'))
+        if fv.get('opens_only_when_pressed'):
+            L.append('   NOT measured, no address of their own (they open only when pressed): ' + ', '.join(f"{v['hash']} ({v['label']})" for v in fv['opens_only_when_pressed']) + '. List them under Verify, or give each view an address.')
     for page, rec in res['pages'].items():
         ps = rec['passes']; first = next(iter(ps.values()))
         L.append(f"# uicheck run {res['run_id']}: {page}   device: {res['device'] or 'none'}   widths: {'/'.join(str(w) for w in res['widths'])}")
@@ -1247,6 +1387,10 @@ def render(res, quiet=False, limit=6):
                 L.append('fit with the real font is NOT what the main passes show for: ' + ', '.join(f"{m} (drawn in {fr['drawn_in'].get(m) or 'a default font'})" for m in fp) + '. '
                          + ('Font pass: ' + '; '.join(f'{m} drawn in {t}' for m, t in done.items()) + '. What only that pass lists is marked _font-check. ' if done else '')
                          + ('No stand-in on this machine for ' + ', '.join(none) + ': list fit under Verify, never under Clean.' if none else ''))
+        L.append('page length: ' + ' | '.join(f"{w}px wide: {ps[str(w)]['_doc']['screens']:.1f} screens ({ps[str(w)]['_doc']['page_px']}px in screens of {ps[str(w)]['_doc']['screen_px']}px)" for w in res['widths'] if 'screens' in ps[str(w)].get('_doc', {})))
+        if not res.get('views') and '#' not in rec['address'].rsplit('/', 1)[-1] and (d.get('view_links') or d.get('tabs_without_address')):
+            L.append('views NOT measured: ' + (f"{len(d['view_links'])} navigation links lead to an address with nothing visible behind it ({', '.join(d['view_links'][:6])}): if they open views, run again with --views auto. " if d.get('view_links') else '')
+                     + (f"{d['tabs_without_address']} tabs have no address: only the panel shown at load was measured." if d.get('tabs_without_address') else ''))
         for name, r in ps.items():
             parts = [f"{k} {len(r[k])}" for k in checks_of(r) if r[k]]
             L.append(f"## {name}: " + (' | '.join(parts) if parts else 'no candidates'))
@@ -1256,7 +1400,8 @@ def render(res, quiet=False, limit=6):
         if '_focus' in widest:
             f = widest['_focus']; L.append(f"focus: {f['tested']} of {f['focusable']} focusable elements tested ({f['distinct_looks']} distinct looks); no visible change on {len(widest['focus-missing'])}; weak change on {len(widest['focus-weak'])}; test errors {f['errors']}")
         if '_tab_walk' in widest and 'stops' in widest['_tab_walk']:
-            t = widest['_tab_walk']; L.append(f"tab walk: {t['stops']} stops; backward jumps {len(t['backward_jumps'])}; stops not visible {len(t['stops_not_visible'])}; stuck on {t['stuck_on']}")
+            t = widest['_tab_walk']; L.append(f"tab walk: {t['stops']} stops; backward jumps {len(t['backward_jumps'])}; stops not visible {len(t['stops_not_visible'])}; stuck on {t['stuck_on']}"
+                                  + (f"; stops under a fixed or sticky bar {len(t['stops_under_a_bar'])}: " + ', '.join(f"{u['stop']} under {u['under']}" for u in t['stops_under_a_bar'][:4]) if t.get('stops_under_a_bar') else ''))
         c = first['_census']; wd = ps[str(max(res['widths']))]['_census']
         L.append(f"census ({max(res['widths'])}px): radii {sorted(wd['radii'])} | shadows {wd['shadows']} | font sizes {len(wd['font_sizes'])} | families {sorted(wd['font_families'])} | weights {sorted(wd['font_weights'])} | "
                  f"section paddings {sorted({x['top'] for x in wd['section_padding']} | {x['bottom'] for x in wd['section_padding']}, key=lambda v: float(v[:-2]) if v.endswith('px') else 0)} | icon strokes {wd['icon_strokes'][:5]}")
@@ -1323,7 +1468,7 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(description='Measure a rendered page. Check names match references/severity-registry.md.')
     ap.add_argument('pages', nargs='+'); ap.add_argument('--out'); ap.add_argument('--json'); ap.add_argument('--shots')
     ap.add_argument('--widths'); ap.add_argument('--height', type=int); ap.add_argument('--device', choices=['iphone', 'android']); ap.add_argument('--insets')
-    ap.add_argument('--dark', action='store_true'); ap.add_argument('--attr'); ap.add_argument('--states'); ap.add_argument('--print', dest='print_media', action='store_true')
+    ap.add_argument('--dark', action='store_true'); ap.add_argument('--attr'); ap.add_argument('--states'); ap.add_argument('--views'); ap.add_argument('--print', dest='print_media', action='store_true')
     ap.add_argument('--no-walk', action='store_true'); ap.add_argument('--fail-on'); ap.add_argument('--quiet', action='store_true'); ap.add_argument('--baseline')
     a = ap.parse_args()
     if a.out:

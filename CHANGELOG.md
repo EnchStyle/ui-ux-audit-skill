@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.1.0 (2026-12-14)
+
+From feedback of a project that used the skill: a recurring market digest passed every measured check, and its owner still found it unfit. The comments he came for had no section, and each review linked to a profile page instead of the review.
+
+- **The reader's questions.** A full audit walks up to five questions the reader brings to the page, taken from the brief and never from the page's own headings, beside the main task; every profile lists the usual ones. New registry rows: `question-unanswered`, `data-unshown` (collected and shown nowhere) and `scroll-depth` (the answer starts more than three screens down with nothing leading to it). Two "Not findings" rules no longer cover data the product already holds, or rows that stand for real items.
+- **Verdict.** A task or question in the walk that was not completed, or not checked, caps the verdict at "Ship after fixing the top findings". `reportcheck.py` computes it and requires every "No" to name its finding.
+- **Build mode, structure before style** (new step 2): an inventory of everything collected, a place for the answer to every question, two or three wireframes that differ in structure, an address for every view. A house template fixes the look, never the structure. On a redesign, a fresh agent on Opus proposes a structure from the brief, the questions and the inventory alone, without seeing the current page.
+- **New profile:** monitoring digests and newsletters (`profile-monitoring-digest.md`).
+- **Links to the item itself:** registry row `link-generic`, with a script check that lists the rows of a list that have no outgoing link of their own.
+- **Measuring script:** `--views auto` measures every view of a page that shows one at a time, and without it the output names the views that were not measured; a local file may carry `?query#view`; the page length is printed in screens; the tab walk names stops that land under a fixed or sticky bar.
+- **Fewer false candidates**, each met on a real page and each with a test. Controls inside a closed `<details>` are neither tested for focus nor pressed, and opening one counts as a change (current Chromium keeps a layout box for them, so they looked drawn). The focus test compares styles in the middle of the screen, clear of pinned bars. A control under a pinned column is tried again with its own box scrolled. A wrapping run of one-line labels is not a grid with a lone item. A word, date or link inside a wrapping sentence is not a part of a card. A link to a view is not a broken anchor. An address with a `#view` is loaded afresh for every control of the click census and measured from the top. The views of one document are not compared for style drift.
+- **Checked on the two pages of that project.** The digest in its earlier single-page form is 34 screens long at 1280px and 72 at 360px; the script now says so and lists the rows that share one profile link. On the rebuilt page (seven views) version 3.0.0 listed 69 broken anchors, 32 controls it could not operate, 24 openers that "changed nothing", 26 controls without visible focus, 2 covered controls, 1 lone grid item and 2 card rows that were dates inside sentences. None was a fault. Version 3.1.0 lists none of them, adds 9 depth and 2 shared-link candidates, and every other count is the same.
+- **Registry:** 99 codes. **Tests:** eleven acceptance tests, with two new pages.
+- Not repeated for this version: the benchmark in the README (planted defects and blind comparisons of builds).
+
 ## 3.0.0 (2026-11-27)
 
 - **Severity registry** `references/severity-registry.md`: 95 codes, each with one test, one severity and one tie-break. It replaces severity statements that were spread over 14 files and contradicted each other in places.

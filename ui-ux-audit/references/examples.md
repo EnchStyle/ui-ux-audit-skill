@@ -60,7 +60,7 @@ are one `chart-labels` finding. Never one finding per occurrence.
 
 ```
 ## Task walk
-| Task | Completed | Steps | Hesitations |
+| Task or question | Completed | Steps | Hesitations |
 |---|---|---|---|
 | See what needs attention this morning | Yes | 1 | 1: four equal tiles, none dominant (W3) |
 | Compare this week with last week | No: the period selector changes captions only (C1) | 2 | 1 |

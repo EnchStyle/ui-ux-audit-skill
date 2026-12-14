@@ -6,6 +6,8 @@
 
 It reads references/severity-registry.md beside this script, so the codes and the severities each code may take are
 never out of step with the skill. Fix every line it prints, run it again, and send the report only when it prints OK.
+A task or question in the Task walk that reads "No" or "not checked" caps the verdict at "Ship after fixing the top
+findings", whatever the score, and every "No" has to name the finding that explains it.
 --score-only prints the score line and verdict computed from the findings in the report (use it instead of mental arithmetic).
 """
 import json, os, re, sys
@@ -30,10 +32,24 @@ def registry():
     return codes
 
 
-def verdict(score, blockers):
+def verdict(score, blockers, walk_open=False):
     if blockers:
         return 'Do not ship'
-    return 'Ready to ship' if score >= 90 else 'Ship after fixing the top findings' if score >= 70 else 'Significant rework' if score >= 40 else 'Do not ship'
+    v = 'Ready to ship' if score >= 90 else 'Ship after fixing the top findings' if score >= 70 else 'Significant rework' if score >= 40 else 'Do not ship'
+    return 'Ship after fixing the top findings' if walk_open and v == 'Ready to ship' else v      # a page that fails its own task or a reader's question is not ready
+
+
+def walk_rows(text):
+    """Rows of the Task walk table as (task or question, what the Completed cell says)."""
+    m = re.search(r'^##\s+Task walk[^\n]*\n(.*?)(?=^##\s|\Z)', text, re.S | re.M); rows = []
+    for line in (m.group(1).splitlines() if m else []):
+        if not line.strip().startswith('|'):
+            continue
+        cells = [c.strip() for c in line.strip().strip('|').split('|')]
+        if len(cells) < 2 or not cells[0].strip('-: ') or cells[0].lower().startswith('task'):
+            continue
+        rows.append((cells[0], cells[1]))
+    return rows
 
 
 def parse(text):
@@ -80,9 +96,17 @@ def check(text, checks_path=None):
         got = re.sub(r'\s+', '', m.group(1)).replace('-', '−').replace('x', '×').replace('*', '×').rstrip('.')
         if not got.startswith(re.sub(r'\s+', '', line)):
             issues.append(f'Score line must read exactly: **Score:** {line}   (computed from the findings listed in the report).')
+    rows = walk_rows(text); ids = {f['id'] for f in finds}
+    failed = [t for t, c in rows if re.match(r'no\b', c, re.I)]; unchecked = [t for t, c in rows if re.match(r'not\s+checked', c, re.I)]; walk_open = bool(failed or unchecked)
+    for t, c in rows:
+        if re.match(r'no\b', c, re.I) and not [x for x in re.findall(r'\b([BCWP]\d+)\b', c) if x in ids]:
+            issues.append(f'Task walk, "{t[:50]}": a "No" has to name the finding that explains it, for example "No: the comments are shown nowhere (C2)".')
+    want = verdict(s, n['B'], walk_open)
     v = re.search(r'\*\*Verdict:\*\*\s*([^\n*]+)', text)
-    if v and not v.group(1).strip().lower().startswith(verdict(s, n['B']).lower()[:12]):
-        issues.append(f'Verdict must be "{verdict(s, n["B"])}" for this score' + (' (any Blocker means Do not ship).' if n['B'] else '.'))
+    if v and not v.group(1).strip().lower().startswith(want.lower()[:12]):
+        capped = walk_open and want != verdict(s, n['B'])
+        issues.append(f'Verdict must be "{want}"' + (f': the score alone would say "{verdict(s, n["B"])}", but in the Task walk "{(failed + unchecked)[0][:50]}" was not completed or not checked, and a page that fails its own task is not ready.' if capped
+                      else ' for this score' + (' (any Blocker means Do not ship).' if n['B'] else '.')))
     r = re.search(r'\*\*Visual quality:\*\*\s*([^\n]+)', text)
     if r and not any(r.group(1).strip().lower().startswith(x.lower()) for x in RATINGS):
         issues.append('Visual quality must start with one of: ' + '; '.join(RATINGS) + '.')
@@ -111,7 +135,9 @@ def check(text, checks_path=None):
         if n[k] and name not in [SECTIONS[i] for i in order]:
             issues.append(f'There are {k} findings but no "## {name} ({n[k]})" section.')
     if 'Task walk' not in [SECTIONS[i] for i in order]:
-        issues.append('The "## Task walk" section is missing (task, completed or not, steps, hesitations).')
+        issues.append('The "## Task walk" section is missing (task or question, completed or not, steps, hesitations).')
+    elif not rows:
+        issues.append('The Task walk needs a table with at least one row: the main task, then each question the reader brings.')
     blocks = re.split(r'^\s*(?:[-*]\s+)?\*\*(?=[BCW]\d+\s*\[)', text, flags=re.M)[1:]
     for b in blocks:
         fid = re.match(r'([BCW]\d+)', b).group(1); body = re.split(r'\n\s*(?:[-*]\s+)?\*\*[BCWP]\d+|\n## ', b)[0]
@@ -123,10 +149,10 @@ def check(text, checks_path=None):
         ids = {f['id'] for f in finds}
         for t in re.findall(r'\b([BCWP]\d+)\b', t3.group(1)):
             if t not in ids: issues.append(f'Top 3 names {t}, which is not a finding in the report.')
-    words = len(re.findall(r'\S+', text)); flow = bool(re.search(r'\*\*Profile:\*\*[^\n]*\b(flow|screens)\b', text, re.I)); lim = (WORD_LIMIT_FLOW if flow else WORD_LIMIT) + 40 * max(0, len(finds) - 10)   # room grows with the findings, so none is dropped to save words
+    words = len(re.findall(r'\S+', text)); flow = bool(re.search(r'\*\*Profile:\*\*[^\n]*\b(flow|screens)\b', text, re.I)); lim = (WORD_LIMIT_FLOW if flow else WORD_LIMIT) + 40 * max(0, len(finds) - 10) + 25 * max(0, len(rows) - 3)   # room grows with the findings and with the walk, so nothing is dropped to save words
     if words > lim * 1.1:
         issues.append(f'{words} words; the limit is about {lim}. Shorten Why and Fix to one line each; never drop a finding to save words.')
-    return issues, {'counts': n, 'score': s, 'score_line': line, 'verdict': verdict(s, n['B']), 'words': words, 'findings': finds}
+    return issues, {'counts': n, 'score': s, 'score_line': line, 'verdict': want, 'words': words, 'findings': finds, 'walk': {'rows': len(rows), 'not_completed': failed, 'not_checked': unchecked}}
 
 
 if __name__ == '__main__':

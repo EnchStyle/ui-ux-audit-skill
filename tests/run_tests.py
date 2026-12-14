@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Acceptance tests for the fit and scrolling checks of ui-ux-audit/scripts/uicheck.py. For maintaining the script:
+"""Acceptance tests for ui-ux-audit/scripts/uicheck.py and reportcheck.py. For maintaining the scripts:
 the folder is not part of the installed skill.    python3 tests/run_tests.py
 
 1  fixture-a          the switch outgrows its padded box once the missing house font is replaced by a wider one
@@ -7,6 +7,13 @@ the folder is not part of the installed skill.    python3 tests/run_tests.py
 3  fixture-b-fixed    the repaired panel: no unexpected scroll, no nested scroll
 4  --baseline         the switch is reported as having left its box since the run before the padded box was added
 5  fixture-b-clipped  overflow: hidden alone still leaves a stretched panel, and it is reported
+6  fixture-c          --views auto finds the two views beside the opening one and measures each as its own screen
+7  fixture-c          four correct layouts are not reported: buttons in a closed menu, marks under a pinned column,
+                      a wrapping chart key, a date inside a wrapping sentence
+8  fixture-c#reviews  eight rows share two outgoing links: link-generic, reported by the view that draws the list
+9  fixture-d          the real forms of the same faults are still reported, with page depth and stops under a bar
+10 fixture-c          the click census reports links to views as opening views, none as a broken anchor
+11 reportcheck        a task or question that was not completed caps the verdict
 """
 import json, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); UIC = os.path.join(HERE, '..', 'ui-ux-audit', 'scripts', 'uicheck.py'); TMP = tempfile.mkdtemp(prefix='uicheck-tests-')
@@ -51,6 +58,61 @@ test(4, 'regression pass sees the switch leave its box', (bool(moved) if any(fit
 
 c = run('fixture-b-clipped.html', 'b-clipped'); st = [i for _, i in items(c, 'scroll-unexpected') if 'side' in i['sel']]
 test(5, 'clipped panel that is still stretched', bool(st), (f"{st[0]['sel']}: {st[0].get('stray_px')}px stretched by {st[0]['stretched_by_unseen_elements']}" if st else 'not reported'))
+
+
+# ---- views, look-alikes and their real forms (3.1.0)
+RPC = os.path.join(HERE, '..', 'ui-ux-audit', 'scripts', 'reportcheck.py')
+def run2(page, name, *extra):
+    js = os.path.join(TMP, name + '.json')
+    p = subprocess.run([sys.executable, UIC, os.path.join(HERE, page), '--quiet', '--json', js, *extra], capture_output=True, text=True)
+    if not os.path.exists(js):
+        sys.exit('uicheck did not run: ' + (p.stderr or p.stdout)[-300:])
+    return json.load(open(js, encoding='utf-8')), p.stdout
+
+v, _ = run2('fixture-c.html', 'c-views', '--views', 'auto', '--widths', '360,768,1280', '--no-walk'); names = list(v['pages']); found = sorted(n.rsplit('#', 1)[1] for n in names if '#' in os.path.basename(n))
+test(6, 'views found and measured', len(names) == 3 and found == ['prices', 'reviews'], f"{len(names)} screens measured; views beside the opening one: {found}")
+
+alike = {k: items(v, k) for k in ('focus-missing', 'control-obscured', 'grid-lone-item', 'card-rows')}; listed = {k: i for k, i in alike.items() if i}
+test(7, 'correct layouts are not reported', not listed, 'none of the four is listed' if not listed else str(listed)[:220])
+
+lg = {n: [i for r in rec['passes'].values() for i in r.get('link-generic', [])] for n, rec in v['pages'].items()}; where = sorted(os.path.basename(n) for n, i in lg.items() if i); rows = {i['rows_with_no_link_of_their_own'] for i in lg.get(next((n for n in names if n.endswith('#reviews')), ''), [])}
+test(8, 'rows that share a link', where == ['fixture-c.html#reviews'] and rows == {8}, f"listed by {where}; rows with no link of their own: {sorted(rows)}")
+
+d, _ = run2('fixture-d.html', 'd', '--widths', '360,768,1280', '--no-walk'); dp = next(iter(d['pages'].values()))['passes']
+parts = {i.get('part') for _, i in items(d, 'card-rows')}; tw = dp['1280'].get('_tab_walk', {})
+real = {'grid-lone-item': any('tiles' in i['sel'] for _, i in items(d, 'grid-lone-item')), 'card-rows (button and amount)': {'a.btn', 'span.amount'} <= parts,
+        'focus-missing': any(str(i).startswith('button.quiet') for _, i in items(d, 'focus-missing')), 'control-obscured': any('bar' in i.get('covered_by', '') for i in dp['360'].get('control-obscured', [])),
+        'scroll-depth': any('Terms and conditions' in i.get('examples', []) for _, i in items(d, 'scroll-depth')), 'stops under the bar': bool(tw.get('stops_under_a_bar')), 'no link-generic': not items(d, 'link-generic')}
+test(9, 'real faults are still reported', all(real.values()), 'all seven hold' if all(real.values()) else 'missing: ' + ', '.join(k for k, ok in real.items() if not ok))
+
+w, out = run2('fixture-c.html', 'c-walk', '--widths', '1280'); walk = next(iter(w['pages'].values())).get('walk', [])
+opens = [x for x in walk if x.get('opens_view')]; broken = [x for x in walk if x.get('broken_anchor')]; stuck = [x for x in walk if 'Timeout' in (x.get('not_operated') or '')]
+test(10, 'links to views in the click census', bool(opens) and not broken and not stuck and 'views NOT measured' in out, f"{len(opens)} links open a view, {len(broken)} broken anchors, {len(stuck)} controls that could not be pressed; without --views the output says the views were not measured: {'views NOT measured' in out}")
+
+draft = lambda verdict: f"""# UI audit: fixture
+**Score:** 100 − (0×12) − (1×8) − (0×4) − min(5, 0) = 92/100
+**Verdict:** {verdict}
+**Profile:** Monitoring digest. **Style:** none given
+**Checked:** no browser: estimates only
+**Visual quality:** Competent but forgettable: platform defaults
+**Top 3:** C1 show the reviews of competitors
+
+## Critical (1)
+**C1 [question-unanswered] Reviews of competitors are shown nowhere** (`#reviews`)
+**Found:** the data file holds 60 reviews of competitors; the page shows none.
+**Why:** the reader cannot compare.
+**Fix:** one list of every review with a filter for whose it is.
+## Task walk
+| Task or question | Completed | Steps | Hesitations |
+|---|---|---|---|
+| See what is new | Yes | 1 | 0 |
+| What do customers say about competitors? | No: their reviews are shown nowhere (C1) | - | - |
+"""
+def rc(text):
+    return subprocess.run([sys.executable, RPC, '-'], input=text, capture_output=True, text=True)
+a1, a2 = rc(draft('Ready to ship')), rc(draft('Ship after fixing the top findings'))
+test(11, 'a failed question caps the verdict', a1.returncode == 1 and 'Ship after fixing the top findings' in a1.stdout and a2.returncode == 0 and a2.stdout.startswith('OK'),
+     f"score 92 with one question not answered: 'Ready to ship' is {'refused' if a1.returncode == 1 else 'accepted'}, 'Ship after fixing the top findings' is {'accepted' if a2.returncode == 0 else 'refused: ' + a2.stdout[:120]}")
 
 bad = [r for r in results if r is False]
 print(f"{len([r for r in results if r])} passed, {len(bad)} failed, {len([r for r in results if r is None])} skipped"); sys.exit(1 if bad else 0)
