@@ -1,12 +1,12 @@
 ---
 name: "ui-ux-audit"
-description: "Audits and builds interfaces: web pages, dashboards, analytics reports, digests, shops and mobile apps (iPhone, Android, React Native, Flutter, installable web apps). Catches what AI tools ship and people notice at once: broken or shifting layouts, cards and values off a shared line, orphaned words, drifting radii and spacing, clipped text, missing states, poor contrast, small targets, controls hidden on phones or under the notch, dishonest charts and numbers, confusing navigation, and generic AI-looking visuals. Use whenever the user asks to audit, review, check, critique, fix, polish or improve a page, screen, flow, dashboard, report, component, screenshot or design, or says 'looks off', 'looks AI-generated', 'is this ready to ship', 'make it look high-end'. Also use when building or restyling a page, dashboard, report, app screen or component, to pick one visual style and hold it; skip it for one-line edits. Includes measuring scripts, a severity registry, a style library and product profiles."
+description: Designs, builds and audits interfaces: landing pages, websites, dashboards, analytics reports, digests, shops and mobile apps (iPhone, Android, React Native, Flutter, installable web apps). One skill for the whole job, in place of a separate frontend design skill: it finds a distinctive visual direction, builds it, then measures the rendered page. Use whenever the user asks to design, build, restyle or mock up a page, screen, dashboard, report or component, wants a concept, a new look or something that does not look templated or AI-made; and whenever they ask to audit, review, critique, fix or polish one, or say 'looks off', 'is this ready to ship', 'make it look high-end'. Catches broken or shifting layouts, misaligned cards and values, orphaned words, clipped text, missing states, poor contrast, small targets, dishonest charts, confusing navigation and generic visuals. Skip it for one-line edits. Includes measuring scripts, a severity registry, a style library and product profiles.
 ---
 
 # UI/UX Audit
 
-Find the interface problems AI tools ship and report them with fixes (audit), or avoid them while building
-(build), on the web and on phones.
+One skill for the whole job, on the web and on phones: find a look that belongs to the product (concept), build
+it without the problems AI tools ship (build), and find those problems in what exists (audit).
 
 Most AI interface failures share one cause: the model writes a plausible picture of one state at one width,
 never sees the render, and carries no design system from one component to the next. The cure is to measure the
@@ -19,7 +19,8 @@ that two audits of the same page agree.
 |---|---|---|---|
 | **Full audit** | "audit this", "is this ready to ship", "full review" | This file, `references/severity-registry.md`, the matching profile, `references/user-simulation.md`. Open a category reference only for a registry row you marked present or could not decide | `uicheck.py` (or `shotcheck.py` for images), then `reportcheck.py` on the report |
 | **Quick review** | A question about one element or one symptom | This file and the registry rows the question touches; at most two category references | `uicheck.py` when there is a page to render |
-| **Build** | Creating, restyling or changing a page, screen, flow or component. A repair to an existing page counts, however small it looks: measure before and after (step 8) | This file, the matching profile, `references/style-library.md`, `references/visual-excellence.md`, `references/usability.md`; `references/libraries.md` before using any library; `references/mobile.md` for phone screens | `uicheck.py` until clean |
+| **Concept** | A first look, a new visual direction, a hero or a few options to compare, with speed asked for or implied. When in doubt between this and Build, build | This file (Concept mode), `references/art-direction.md`, the template tells in `references/visual-excellence.md` | `uicheck.py` at two widths |
+| **Build** | Creating, restyling or changing a page, screen, flow or component. A repair to an existing page counts, however small it looks: measure before and after (step 8) | This file, the matching profile, `references/art-direction.md` or `references/style-library.md` (step 3 says which), `references/visual-excellence.md`, `references/usability.md`; `references/libraries.md` before using any library; `references/mobile.md` for phone screens | `uicheck.py` until clean |
 
 Read what the mode lists and no more: a skipped file loses its rule, and loading everything buries the rules
 that matter. A matching profile overrides the general rules wherever it says so.
@@ -95,7 +96,7 @@ One finding per code; severity from the table. Category references explain what 
 | Consistency | `alignment-consistency.md` |
 | Usability and navigation | `usability.md`, `navigation-icons.md` |
 | Mobile | `mobile.md` |
-| Visual quality | `visual-excellence.md`, `style-library.md` |
+| Visual quality | `visual-excellence.md`, `art-direction.md`, `style-library.md` |
 
 ## Scoring
 
@@ -183,6 +184,26 @@ One line first: how many issues and the worst. Then two to five findings in the 
 first. Cover the whole element asked about (its layout, its figures against the script's cross-check list,
 its states), not only the symptom named. End with at most two lines on what depends on code you did not see. About 400 words, no score.
 
+## Concept mode
+
+A quick, daring answer to "what could this look like". It trades completeness for speed, and says so.
+
+1. Follow sections 1 to 4 of `references/art-direction.md`. Build the chosen direction; when the user asks for
+   options, build two or three as separate files that differ in type, colour, opening and composition.
+2. Build the first screen and one further section, with the token block of build mode step 3 at the top, the
+   user's content or sample content labelled as sample, and hover and `:focus-visible` styles. The honesty rules
+   hold in full: no invented customer, quote, logo or figure presented as real.
+3. Run `python3 <skill>/scripts/uicheck.py page.html --widths 360,1280 --no-walk --out out/` and clear
+   page-overflow, content-cut-off, text-clipped, text-spill, text-overlap, contrast-text, focus-missing,
+   motion-reduce and widow on headings. The script cannot see the idea, so check three things on the
+   first-screen screenshots: the signature is inside the first screen at both widths, not cut off below it; no
+   band is half empty at 1280; and where the output lists a missing font, the look still holds in the stand-in
+   (if not, load a web font from `references/libraries.md` or change the stack). Then take one thing away
+   (section 5).
+4. Hand over in about 100 words: the idea, what the neighbour test changed, the run id, and this line: "Concept
+   only: tablet width, states and the full walk were not checked." Offer to build it out. Building it out is
+   build mode from step 1 with the same token block.
+
 ## Build mode
 
 1. **Profile and brief.** Pick the profile. Write one sentence saying what the screen is for and who uses it;
@@ -218,18 +239,10 @@ its states), not only the symptom named. End with at most two lines on what depe
    replaces these choices of look, never the structure chosen in step 2.
    When the user names a style or a mood, wants several pages or products to match, or
    the page is a report or analysis, take the style from `references/style-library.md` (its table chooses when
-   no name is given) and make it this product's as that file says. Otherwise, before any code, sketch three
-   directions in your working notes, each with: the idea in one sentence (what makes the page specific to
-   this product, data and audience), a type pairing and scale, a palette drawn from the subject's own world
-   (freight: kraft, container rust and ink; energy: slate and signal amber) rather than default SaaS blues,
-   teals and greens, one signature element, and a layout motif. Pick the most specific direction that stays
-   clear; the safe option is usually the generic one, so never pick it by default. Test the choice against
-   the template tells in `references/visual-excellence.md`: if a stranger could not tell this page from ten
-   other AI-built pages, choose again. With no web fonts, character comes from system stacks used with intent
-   (a serif display stack such as `"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif` against a
-   sans body, or a condensed stack for data), a large display size with tight tracking, weight, colour and
-   composition (at least one full-bleed band; not every section an equal card grid). The signature element
-   is real content set large: the product's own output or the data's most telling view.
+   no name is given) and make it this product's as that file says. Otherwise follow
+   `references/art-direction.md` before any code: the subject and its world, three directions that differ in
+   more than colour, the most specific one that stays clear, then the neighbour test, which removes whatever
+   you would also have given to another product.
    Either way, write the result as one token block in the form the style files use (fonts, seven sizes,
    colours including `--ok`, `--warn` and `--bad`, radii, shadows; a light and a dark set for dashboards,
    reports and apps) as the first thing in the style sheet. Components use only its values, and every screen
@@ -241,7 +254,8 @@ its states), not only the symptom named. End with at most two lines on what depe
 5. **Real content, computed figures.** Use the user's content or sample content labelled as sample. Compute
    every displayed number in code from the source data, recompute a sample a second way, and make every
    section use the same method; describe the method in a short note. Never invent a figure, a customer, a quote
-   or a logo. Titles and captions follow the filters.
+   or a logo. Titles and captions follow the filters. An action keeps one verb from its button through the
+   dialog, the confirmation and the history (`references/content-honesty.md`).
 6. **Libraries** only from `references/libraries.md`, themed to the style tokens, never left on their defaults,
    never recalled from memory.
 7. **Every state and width.** Loading, empty, error, disabled and long content; 320 to 1440px, or the phone
@@ -280,9 +294,10 @@ its states), not only the symptom named. End with at most two lines on what depe
    Last, judge the page cold: look at the 1280 and 360 screenshots as a design director seeing it among ten
    competitors, and score visual distinctiveness, clarity, craft and finish from 1 to 10. If distinctiveness
    is below 8, change the direction (type, palette, composition, signature), not just details; if finish is
-   below 8, add the views that are missing; then measure again.
+   below 8, add the views that are missing. Then take one ornament away (`references/art-direction.md`,
+   section 5) and measure again.
 10. **Hand over** in about 250 words: the file, the structure and why (with the alternatives when the user did
-   not choose, and what the second pass changed or that it was not run), the direction or style and why,
+   not choose, and what the second pass changed or that it was not run), the direction or style and why, with what the neighbour test changed,
    the run id with the environment
    the script prints (browser, fonts drawn, scrollbars), what passed, what was not reproduced of the user's own
    environment (their browser and system, the house font), assumptions, at most three questions. No audit report.
@@ -319,7 +334,10 @@ Pre-flight checklist (the failures that slip through most often):
     scrolls with the page. On phones a wide table becomes stacked rows, or pages of 15 rows or fewer in a
     sideways scroller with the first column sticky.
 19. A switch or button row in a narrow panel: label above, options of one width, room to spare in the font pass.
-20. Every reader question has a place where its answer starts, reachable from the first screen; every view has an
+20. One owner for each property: a section's padding is set by one rule. A type rule (`.section`) and an element
+    rule (`.cta`) that both set it cancel each other by order or weight. Keep selectors to one class, put shared
+    rules before specific ones, and never settle a clash with `!important`.
+21. Every reader question has a place where its answer starts, reachable from the first screen; every view has an
     address; every row that stands for one item links to that item, not to the list or profile it came from.
 
 ## Profiles

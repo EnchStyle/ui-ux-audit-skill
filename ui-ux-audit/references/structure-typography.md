@@ -24,7 +24,9 @@ edges, card rows, baselines, orphans, widows, radii, control heights) is in
   expose the full value on hover, focus or copy.
 - **Line length** 45 to 75 characters for reading text (`max-width: 65ch`). The script measures characters per line and
   lists paragraphs over 90 (`line-length`).
-- **Line height**: about 1.5 to 1.65 for body text, 1.1 to 1.25 for headings. Display type at
+- **Families**: one, or two that are plainly different in structure; two similar sans faces look like a mistake.
+  How to choose them is in `art-direction.md`.
+- **Line height**: about 1.5 to 1.65 for body text (serif text at the upper end), 1.1 to 1.25 for headings. Display type at
   `line-height: 1` clips descenders and accents (ą, ę, į, ų in Lithuanian); use at least 1.1.
 - **Type size**: body reading copy 16px on reading pages; secondary copy 13 to 15px is fine; data
   labels, chart ticks and table headers at 12px are normal in dense data UI. Rendered text below 12px is
@@ -48,6 +50,10 @@ edges, card rows, baselines, orphans, widows, radii, control heights) is in
   layout problem: find the cause before changing the number.
 - **One owner per gap.** A parent's `gap` or `space-y` plus a child's margin doubles gaps; section
   margins defined on both neighbours double them too. Prefer `gap` in flex and grid.
+- **Rules that cancel each other.** A section class and a component class that both set padding or margin leave
+  the result to order and weight, and the space between two sections comes out doubled or missing. Give each
+  property one owner and keep selectors to one class. Seen from outside it shows as `section-rhythm` or
+  `heading-proximity`: look for the clash before changing a number.
 - **Fixed heights on variable content** clip text as soon as it grows. Use `min-height` or let
   content size the box; fixed heights are for media and decorative regions.
 
@@ -63,9 +69,9 @@ edges, card rows, baselines, orphans, widows, radii, control heights) is in
   Supporting proof, logos and features move below.
 - **Scan paths.** Key information and the primary action sit where eyes land (top left to right, then
   down); nothing essential stranded bottom right in a dense grid.
-- **Section repetition.** The same layout family (three centred cards, image-left/text-right) more than
-  twice in a row reads as a template (a tell counted for the visual rating). Vary the shape.
-- **Eyebrow restraint.** A small uppercase label above a heading now and then is fine; above every
-  section it becomes the templated rhythm (a tell; the script counts them).
+- **Repetition and labels** (the same section shape again and again, a small uppercase label above every
+  heading) are counted as template tells in `visual-excellence.md`, not here.
+- **Dividers, outlines and numbers carry meaning**: a rule separates two things that differ, a number marks a
+  real order. One that says nothing about the content goes.
 - **Whitespace is structure.** Group with proximity before boxes and borders; space inside a group is
   smaller than space between groups.

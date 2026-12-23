@@ -61,22 +61,30 @@ because it holds less is the plain page that loses.
 A tell is counted when it is present and the brief or brand does not ask for it:
 
 1. A violet, indigo or blue-to-purple gradient, a glowing button, or blurred colour blobs behind a centred hero.
-2. A centred hero followed by a row of three or four identical icon cards.
-3. A small uppercase label above every section heading (the census counts them).
+2. A centred hero followed by a row of three or four identical icon cards, or a hero made of one big number, a
+   small label and a row of statistics when that number is not the offer.
+3. A small uppercase label above every section heading (`uppercase_eyebrow_labels` in the census).
 4. Numbered 01, 02, 03 markers on things that are not a sequence.
 5. Glass or blur as the default surface for content.
-6. Looping decorative animation.
+6. Movement by default: looping decoration, the same fade and slide on every section as it scrolls in, or a
+   lift on hover on every card.
 7. Emoji used as icons.
 8. A default typeface with no decision behind it together with slate greys (system sans on white rounded cards
-   on a pale grey page with one saturated button colour).
+   on a pale grey page with one saturated button colour, everything in a box, one soft grey shadow under all
+   of them).
 9. Every section the same shape: the same centred stack or the same card grid three or more times in a row.
 10. A library's untouched default theme (default chart colours and fonts, stock button blue).
-11. A "premium" costume worn with no reason in the subject: cream with a display serif and terracotta,
-    near-black with an acid accent and monospace labels.
+11. A costume worn with no reason in the subject: cream with a display serif and terracotta; near-black with one
+    acid or vermilion accent and monospace labels; a newspaper of hairlines, square corners and dense columns.
 12. A badge, pill or tag on most cards that states no status (a status pill on an order, a ticket or a delivery
     is information).
+13. Ornamental wording, counted once when two or more of these habits are present: an arrow after most links and
+    buttons (`arrow_labels`); facts strung together with middle dots, three times or more (`dot_joined_lines`);
+    labels built as a word, a long dash and a fragment (`dash_labels`); one word of a headline in another colour,
+    weight or slant (`headings_with_accented_word`). An arrow that marks a real direction (next, back, an
+    external site) and one dotted line of facts are not habits.
 
-Three or more tells: "Generic template" (on a landing page this is the one scored finding, `visual-generic`).
+The census counts candidates; decide on the screenshot. Three or more tells: "Generic template" (on a landing page this is the one scored finding, `visual-generic`).
 Fewer, with no designed element made for this product: "Competent but forgettable", which is advice and never
 scored. The rating rules are in SKILL.md. A page that follows one style from
 `style-library.md` consistently is not generic because of that style's own conventions.

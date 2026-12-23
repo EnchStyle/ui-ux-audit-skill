@@ -1,5 +1,31 @@
 # Changelog
 
+## 3.2.0 (2026-12-23)
+
+One skill instead of two: Anthropic's frontend-design skill (version 1.1.1) was compared with this one point by point. What this skill lacked was added in its own words; what the comparison showed to be wrong or doubled here was changed or removed.
+
+**Added**
+- **Concept mode:** a quick first look, or two or three that differ in type, colour, opening and composition, measured at two widths and handed over as a concept.
+- **`references/art-direction.md`:** the subject and its world before any style, three directions on six lines, the neighbour test (whatever a neighbouring product would also have been given is a habit and is replaced), no repeated looks between products, boldness spent once, one ornament taken away at the end.
+- **Template tells:** ornamental wording (arrows after most links, facts joined by dots, word-dash-fragment labels, one accented word in a headline) as tell 13; the statistics hero, the same entrance on every section, the hover lift on every card, one grey shadow under everything and the newspaper costume join existing tells. The threshold stays at three.
+- **Measuring script:** the decoration census counts `arrow_labels`, `dot_joined_lines`, `dash_labels` and `headings_with_accented_word`. They are candidates for the rating, never findings.
+- **Wording:** one verb for an action from the menu to the history; names as the user sees them; one job for each piece of text.
+- **Style sheet:** one owner for each property, so that section and component rules do not cancel each other.
+
+**Changed**
+- The example palette and the serif stack in build mode step 3 led towards the look that the tells list as a costume. They are replaced by five system stacks, none of them the standard answer, and examples marked as not to be reused.
+- Library styles that AI tools fall back on count as a tell when neither the selection table nor the user chose them.
+- The description covers design and concept requests, so that no second skill is needed for them.
+
+**Removed**
+- The art direction text in `SKILL.md`, now in the reference, and the two tells that `structure-typography.md` repeated.
+
+**Not taken over**
+- "Tinted near-black is a tell": dark themes here use a dark grey base on purpose. A near-black page without a reason is already covered by tell 11.
+- The broadsheet look as a tell in every case: Swiss grid and Editorial are right for reports, so it counts only when nobody chose it.
+
+**Tests:** twelve acceptance tests, with one new page. Concept mode was tried on one brief; the trial added its three first-screen checks. The benchmark in the README was not repeated.
+
 ## 3.1.0 (2026-12-14)
 
 From feedback of a project that used the skill: a recurring market digest passed every measured check, and its owner still found it unfit. The comments he came for had no section, and each review linked to a profile page instead of the review.

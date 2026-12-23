@@ -4,7 +4,7 @@ A style here is a small, complete set of decisions (type, colour logic, spacing,
 motion) that belong together. Use the library when the user names a style or a mood, when several pages or
 products must look alike, and for reports and analyses, where a strict typographic style tested best. Using
 one token block unchanged on every screen is what makes two builds of the same brief look alike and one flow
-look like one product. For other new landing pages, dashboards and apps the art direction step in `SKILL.md`
+look like one product. For other new landing pages, dashboards and apps `art-direction.md`
 decides the look (in this skill's blind tests it was preferred to a library style applied by rule); its
 result is still written as a token block in the form used here and held in the same way.
 
@@ -56,6 +56,10 @@ file or by something the user said. The same brief must give the same style ever
 
 When the user names a style, a mood ("bold", "calm", "premium") or a reference, map it to the nearest style and
 say so. Say the choice in one line of the hand-over: "Style: Swiss grid (row 4: a board report, mostly charts)".
+
+**A style is chosen by this table or by the user, never by habit.** Warm craft, Dark premium, Editorial, Swiss
+grid and Technical mono are also the looks AI tools fall back on when nobody chose. Outside their row they count
+as a template tell (number 11 in `visual-excellence.md`).
 
 ## Make it this product's
 

@@ -14,6 +14,7 @@ the folder is not part of the installed skill.    python3 tests/run_tests.py
 9  fixture-d          the real forms of the same faults are still reported, with page depth and stops under a bar
 10 fixture-c          the click census reports links to views as opening views, none as a broken anchor
 11 reportcheck        a task or question that was not completed caps the verdict
+12 fixture-e          ornamental wording is counted in the census, and its look-alikes are not
 """
 import json, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); UIC = os.path.join(HERE, '..', 'ui-ux-audit', 'scripts', 'uicheck.py'); TMP = tempfile.mkdtemp(prefix='uicheck-tests-')
@@ -113,6 +114,10 @@ def rc(text):
 a1, a2 = rc(draft('Ready to ship')), rc(draft('Ship after fixing the top findings'))
 test(11, 'a failed question caps the verdict', a1.returncode == 1 and 'Ship after fixing the top findings' in a1.stdout and a2.returncode == 0 and a2.stdout.startswith('OK'),
      f"score 92 with one question not answered: 'Ready to ship' is {'refused' if a1.returncode == 1 else 'accepted'}, 'Ship after fixing the top findings' is {'accepted' if a2.returncode == 0 else 'refused: ' + a2.stdout[:120]}")
+
+e, _ = run2('fixture-e.html', 'e', '--widths', '360,1280', '--no-walk'); ep = next(iter(e['pages'].values()))['passes']
+want = {'arrow_labels': 4, 'dot_joined_lines': 3, 'dash_labels': 2, 'headings_with_accented_word': 2}; got = {w: {k: ep[w]['_census']['decoration'].get(k) for k in want} for w in ('360', '1280')}
+test(12, 'ornamental wording in the census', all(g == want for g in got.values()), f"counted {got['1280']}" if all(g == want for g in got.values()) else f"wanted {want}, counted {got}")
 
 bad = [r for r in results if r is False]
 print(f"{len([r for r in results if r])} passed, {len(bad)} failed, {len([r for r in results if r is None])} skipped"); sys.exit(1 if bad else 0)

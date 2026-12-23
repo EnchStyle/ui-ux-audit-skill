@@ -445,6 +445,15 @@ JS = r"""
     else for (const [kind, m] of Object.entries(radKind)) { const v = Object.keys(m).map(parseFloat).sort((a, b) => a - b); if (v.length >= 2 && v.some((x, i) => i > 0 && x - v[i - 1] <= 4)) { out['radius-drift'].push({same_kind_of_component: kind, radius_steps_px: v, all_within_4px_of_a_neighbour: true}); break; } }
     if (Object.keys(shadows).length > 2) out['shadow-drift'].push({shadow_styles: Object.keys(shadows).length, values: Object.keys(shadows).slice(0, 4)}); }
   let emoji = 0; try { const re = /\p{Extended_Pictographic}/u; for (const el of document.querySelectorAll('button, a, h1, h2, h3, h4, nav *, label, th, li, [class*=icon], [class*=badge]')) { if (!vis(el)) continue; if ([...el.childNodes].some(n => n.nodeType === 3 && re.test(n.textContent))) emoji++; } } catch (e) {}
+  // ornamental wording: candidates for the template tells, never findings by themselves
+  const whole = el => (el.textContent || '').length > 400 ? '' : (el.innerText || el.textContent || '').trim().replace(/\s+/g, ' ');
+  let arrows = 0, dots = 0, dashes = 0, accented = 0; const ARROW = /[\u2192\u2794\u279C\u27F6]["'\s]*$/, DOT = /\S\s*[\u00B7\u2022]\s*\S/, DASH = /^[^\u2014]{2,24}\s\u2014\s\S/;
+  for (const el of document.querySelectorAll('a, button')) { if (!vis(el)) continue; const t = whole(el); if (/[A-Za-z\u00C0-\u024F]{2}/.test(t) && (ARROW.test(t) || ARROW.test(getComputedStyle(el, '::after').content))) arrows++; }
+  for (const el of document.querySelectorAll('body *')) { if (el.namespaceURI === SVGNS || /^(SCRIPT|STYLE)$/.test(el.tagName) || !vis(el)) continue; const t = whole(el); if (!t || t.length > 120) continue; const kids = [...el.children].map(whole);
+    if (DOT.test(t) && !kids.some(k => DOT.test(k))) dots++;
+    if (t.length <= 60 && DASH.test(t) && !kids.some(k => DASH.test(k))) dashes++; }
+  for (const h of document.querySelectorAll('h1, h2')) { if (!vis(h)) continue; const n = whole(h).split(/\s+/).length, hs = cs(h); if (n < 3) continue;
+    if ([...h.querySelectorAll('span, em, i, b, strong, mark')].some(k => { const kt = whole(k), ks = cs(k); return kt && vis(k) && kt.split(/\s+/).length <= 2 && (ks.color !== hs.color || ks.fontStyle !== hs.fontStyle || ks.fontWeight !== hs.fontWeight || ks.fontFamily !== hs.fontFamily || ks.backgroundImage !== 'none'); })) accented++; }
   const szKeys = Object.keys(sizes).map(Number).sort((a, b) => a - b); const near = []; for (let i = 1; i < szKeys.length; i++) if (szKeys[i] - szKeys[i - 1] < 1 && sizes[szKeys[i]] >= 2 && sizes[szKeys[i - 1]] >= 2) near.push([szKeys[i - 1], szKeys[i]]);
   if (szKeys.length > 9 || near.length) out['type-scale-drift'].push({distinct_sizes: szKeys.length, sizes_px: szKeys, near_duplicates: near});
   const first = []; for (const el of seen) { if (!el.isConnected) continue; const r = rc(el); if (r.top >= 0 && r.top < VH && r.width > 0) first.push({px: parseFloat(cs(el).fontSize), text: txt(el).slice(0, 40)}); } first.sort((a, b) => b.px - a.px);
@@ -453,7 +462,7 @@ JS = r"""
   const h1 = document.querySelector('h1'); const navs = [...document.querySelectorAll('nav')].filter(vis).map(n => ({items: [...n.querySelectorAll('a, button')].filter(vis).length, current_marked: !!n.querySelector('[aria-current]')}));
   out._census = {radii, shadows: Object.keys(shadows).length, shadow_values: Object.keys(shadows).slice(0, 6), font_sizes: sizes, font_families: fams, font_weights: weights, text_colours: Object.keys(textCols).length, surface_colours: Object.keys(bgCols).length,
     section_padding: pads, icon_strokes: Object.keys(strokes),
-    decoration: {large_gradients: gradients, blur_surfaces: blurs, glow_shadows: glows, pill_badges: pills, uppercase_eyebrow_labels: eyebrows, emoji_in_interface: emoji, centred_text_share: blocksN ? +(centred / blocksN).toFixed(2) : 0},
+    decoration: {large_gradients: gradients, blur_surfaces: blurs, glow_shadows: glows, pill_badges: pills, uppercase_eyebrow_labels: eyebrows, emoji_in_interface: emoji, arrow_labels: arrows, dot_joined_lines: dots, dash_labels: dashes, headings_with_accented_word: accented, centred_text_share: blocksN ? +(centred / blocksN).toFixed(2) : 0},
     first_screen: {height: VH, h1_inside: h1 ? rc(h1).bottom <= VH : null, largest_text: first.slice(0, 3), filled_buttons: prim.slice(0, 8), interactive_elements: inter.filter(e => { const r = rc(e); return r.top < VH && r.bottom > 0; }).length}, navigation: navs};
   // dark styles present?
   let dark = false; const sd = rules => { for (const r of rules) { if (r.conditionText && /prefers-color-scheme:\s*dark/.test(r.conditionText)) dark = true; if (r.cssRules) { try { sd(r.cssRules); } catch (e) {} } } };

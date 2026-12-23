@@ -34,9 +34,15 @@ not as legal advice. Scarcity or urgency that the code does not show to be inven
 ## Copy and microcopy
 
 - **Buttons are verbs naming the outcome**: "Save changes", "Start free trial", "Download report".
-  Not "Submit", "OK", "Click here". The label carries through: "Publish" leads to "Published".
+  Not "Submit", "OK", "Click here".
 - **One label per action.** "Get started", "Sign up" and "Try it now" pointing to one place read as
   three actions (`term-drift`). Repeating the same label down a page is correct.
+- **One verb from start to finish.** An action keeps its word on every surface it touches: the menu item, the
+  button, the dialog title and its confirm button, the progress and success messages, the history. "Publish"
+  opens "Publish this page?" and ends in "Published", never "Submit", then "Go live?", then "Success"
+  (`term-drift`). Check it by walking the action once and writing down each word.
+- **Name things as the user sees them**, not as the system is built: "Notifications", not "Webhook settings".
+- **Each piece of text has one job.** A label labels, an example shows; a caption that repeats its heading goes.
 - **Say what it does.** See `purpose-unclear` and `usability.md`.
 - **Specific beats clever.** Flag broken grammar, unclear referents, forced metaphors, filler
   ("crafted with intention", "elegantly simple", "the future of X") and unfalsifiable superlatives.

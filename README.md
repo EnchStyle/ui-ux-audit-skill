@@ -1,16 +1,17 @@
 # ui-ux-audit
 
-A Claude skill that audits and builds interfaces: web pages, dashboards, analytics reports, shops and mobile apps. It measures the rendered page instead of guessing, scores findings from one fixed table, and raises landing pages, dashboards and reports from competent to distinctive.
+One Claude skill for the whole interface job: it finds a distinctive look, builds the page, measures the rendered result and audits what already exists. It covers web pages, dashboards, analytics reports, shops and mobile apps, scores findings from one fixed table, and needs no separate frontend design skill beside it.
 
 Almost every AI interface failure has one root cause: the model generates a plausible static snapshot of a single state (the happy path, on desktop), cannot see the rendered result, and carries no design system from one generation to the next. The output looks right in a screenshot and breaks when content grows, the viewport shrinks, an error occurs, or a second component arrives with slightly different padding. This skill forces all of that into view.
 
 ## What it does
 
-Three modes, chosen from how you ask:
+Four modes, chosen from how you ask:
 
 1. **Full audit.** "Run a full UI audit" or "is this ready to ship". Claude runs the measuring script (360, 768 and 1280px, or an iPhone or Android device), walks the main task and the questions the reader brings to the page, then goes down the severity registry: one test, one severity and one tie-break per code. The report has a 0 to 100 score, a verdict, findings by severity, a visual quality rating, and the fixes that stop each failure returning. A second script checks the report's format and arithmetic before it is sent.
 2. **Quick review.** "Why does this card look off". Two to five findings, no score.
-3. **Build.** When Claude creates or restyles a page, dashboard, report or app screen, it settles the structure before the look (an inventory of the content, a place for the answer to every reader question, two or three wireframes to choose from), sets an art direction, writes one token block first (type scale, spacing, radii, control heights, colours with computed contrast), plans the task and the state views, computes every figure, then measures and fixes until the script lists nothing.
+3. **Build.** When Claude creates or restyles a page, dashboard, report or app screen, it settles the structure before the look (an inventory of the content, a place for the answer to every reader question, two or three wireframes to choose from), sets an art direction drawn from the product's own world and tests it against what a neighbouring product would get, writes one token block first (type scale, spacing, radii, control heights, colours with computed contrast), plans the task and the state views, computes every figure, then measures and fixes until the script lists nothing.
+4. **Concept.** "Show me a direction for ...", "give me three looks". A quick first screen, or two or three that really differ, measured at two widths and handed over as a concept, not as finished work.
 
 ### Scripts
 
@@ -53,7 +54,7 @@ Two faults reported from a real project (a switch wider than its box once the re
 
 Limits of this evidence: test interfaces, answer keys, builders and judges are AI models; 27 pairs of builds put the true preference rate between about 58% and 91%; nothing was tested on a real phone or with a screen reader; fonts on the test machine were stand-ins, and the font pass gives an upper bound, not the real font; no page was built from nothing with the text as changed after the project feedback, so the build figures belong to the text before it.
 
-Version 3.1.0 was not put through this benchmark again. Its script changes are covered by the acceptance tests in `tests/` and were compared with 3.0.0 on two real pages; the changelog gives the counts.
+Versions 3.1.0 and 3.2.0 were not put through this benchmark again. Their script changes are covered by the acceptance tests in `tests/`; 3.1.0 was compared with 3.0.0 on two real pages, and the concept mode of 3.2.0 was tried on one brief. No blind comparison with Anthropic's frontend-design skill has been made: 3.2.0 covers its guidance point by point, which is not the same as proof of better pages.
 
 ## Install
 
@@ -84,6 +85,7 @@ The skill follows the open SKILL.md Agent Skills standard, so it also works in o
 - "Run a full UI audit" on pasted code, project files or screenshots
 - "Review this component", "fix the spacing", "is this ready to ship"
 - "Build a dashboard for ...", "restyle this in Swiss grid"
+- "Show me two or three directions for a landing page"
 
 Screenshot-only input is supported with reduced confidence: sizes are estimates and the verdict is provisional.
 
@@ -91,7 +93,7 @@ Screenshot-only input is supported with reduced confidence: sizes are estimates 
 
 Seven product profiles change the defaults for a kind of product: marketing and landing (including pricing), SaaS and operational dashboards, analytics reports, monitoring digests and newsletters, e-commerce, mobile apps, and children's learning apps. To add one, copy an existing `references/profile-*.md`, keep its structure and register it in the Profiles section of `SKILL.md`.
 
-Twelve named styles, each a token block with computed contrast: Swiss grid, Editorial, Quiet product, Dense console, Public-service plain, Soft friendly, Neo-brutalist, Dark premium, Warm craft, Luxury minimal, Technical mono, Glass layered. They are used when you name a style, when a page must match a series, and for reports; otherwise build mode sets its own art direction.
+Twelve named styles, each a token block with computed contrast: Swiss grid, Editorial, Quiet product, Dense console, Public-service plain, Soft friendly, Neo-brutalist, Dark premium, Warm craft, Luxury minimal, Technical mono, Glass layered. They are used when you name a style, when a page must match a series, and for reports; otherwise build and concept mode set their own art direction.
 
 ## Structure
 
@@ -104,6 +106,7 @@ ui-ux-audit/
 │   └── shotcheck.py                      screenshot measuring script
 └── references/
     ├── severity-registry.md              every code: test, severity, tie-break
+    ├── art-direction.md                  finding a look: subject, three directions, neighbour test, signature
     ├── visual-excellence.md              visual quality rating; depth and finish for build mode
     ├── usability.md                      build rules and audit checks for the main task and the reader's questions
     ├── style-library.md                  twelve styles, selection table, hold rule
@@ -126,7 +129,7 @@ ui-ux-audit/
 
 The core file loads on every trigger; reference files load only when needed.
 
-`tests/` is part of this repository, not of the skill: eleven acceptance tests for the two scripts with their pages. Run them with `python3 tests/run_tests.py`.
+`tests/` is part of this repository, not of the skill: twelve acceptance tests for the two scripts with their pages. Run them with `python3 tests/run_tests.py`.
 
 ## Credits
 

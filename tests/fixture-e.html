@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixture E: ornamental wording beside its look-alikes</title>
+<!--
+  Acceptance fixture for uicheck.py (ui-ux-audit). Sample content.
+  The census must count, at every width:
+    - arrow_labels 4                 two typed arrows, one drawn with ::after, one behind a long label
+    - dot_joined_lines 3             one plain line, one built from spans, one with bullets
+    - dash_labels 2
+    - headings_with_accented_word 2  one coloured word in the h1, one italic word in an h2
+  and must NOT count the look-alikes in the second section: an external link, a breadcrumb, a pager made of a bare arrow,
+  a range of days, a sentence with a dash, a link that is the whole heading, a heading with a plain span.
+-->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 Arial, Helvetica, sans-serif; color: #1b2430; background: #fff; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px; }
+  section { padding: 24px 0; }
+  a { color: #0b5cad; display: inline-block; min-height: 44px; padding: 10px 0; }
+  a:focus-visible { outline: 3px solid #b3261e; outline-offset: 2px; }
+  h1 span { color: #0b5cad; }
+  .drawn::after { content: " \2192"; }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1>Post that arrives <span>sooner</span></h1>
+    <p>Vilnius · Riga · Tallinn</p>
+    <p><span>4 parcels</span> · <span>2 days</span></p>
+    <p>Boxed • Labelled • Sent</p>
+    <h2>Prices you can <em>read</em></h2>
+    <p>Speed — next working day</p>
+    <p>Cover — up to 100 euros</p>
+    <p><a href="#one">See the prices →</a></p>
+    <p><a href="#one"><span>Find a locker</span> <span>→</span></a></p>
+    <p><a class="drawn" href="#one">Send a parcel</a></p>
+    <p><a href="#one">Read how a parcel travels from the locker by your home to the door of a friend →</a></p>
+  </section>
+  <section id="one">
+    <h2><a href="#one">Opening hours and holidays</a></h2>
+    <h2>Lockers <span>near you now</span></h2>
+    <p><a href="https://example.com/">Carrier status page ↗</a></p>
+    <p><a href="#one" aria-label="Next page">→</a></p>
+    <p>Home › Lockers › Vilnius</p>
+    <p>Open Mon – Fri, 8:00 – 18:00</p>
+    <p>Every locker is emptied twice a day, and the second round — the one after six in the evening — reaches the sorting centre the same night.</p>
+  </section>
+</main>
+</body>
+</html>

@@ -10,7 +10,9 @@ Severities are set only in `severity-registry.md`; the codes in brackets below a
   reads as a glitch, over 500ms as lag.
 - **Easing**: ease-out for entering, ease-in for leaving, ease-in-out for moving; linear only for
   progress and marquees.
-- **Choreography**: one orchestrated moment beats scattered effects; staggers of 20 to 50ms with a
+- **Choreography**: movement that starts by itself happens once on a page, where attention is needed; movement
+  that answers the user (opening, moving, confirming) is always welcome when it shows what changed. The same
+  entrance on every section and a hover lift on every card are defaults (a tell); staggers of 20 to 50ms with a
   capped total.
 - **Reduced motion is required** (`motion-reduce`): wrap non-essential motion in
   `@media (prefers-reduced-motion: no-preference)` or override it under `reduce`; remove parallax,
