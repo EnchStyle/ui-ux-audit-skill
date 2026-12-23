@@ -225,6 +225,11 @@ A quick, daring answer to "what could this look like". It trades completeness fo
      fewest steps. When rebuilding an existing page, or when the content has more than about five groups, show
      the wireframes to the user and let them choose before any styling; when nobody is there to ask, choose
      and show the alternatives in the handover.
+   - *One home per fact, and a length.* Give every fact, list and figure one place where it is shown in full, and
+     set the length budget from Short and deep in `references/visual-excellence.md` (landing page 5 screens,
+     dashboard 3, one-page report 3). Merge or drop sections until the plan fits, before any code.
+   - *The ordered answer first.* When the main question is "which ones, in what order", the ranked list with its
+     reasons stands on the first screen, laptop and phone; the overview picture follows it.
    - *Views get addresses.* When the page shows one view at a time, every view has an address (`#prices`), a
      count in its tab when it holds a list, and the same filters as the others.
    - *Second pass on a redesign.* When rebuilding an existing page in a session that can start agents, start
@@ -254,7 +259,9 @@ A quick, daring answer to "what could this look like". It trades completeness fo
 5. **Real content, computed figures.** Use the user's content or sample content labelled as sample. Compute
    every displayed number in code from the source data, recompute a sample a second way, and make every
    section use the same method; describe the method in a short note. Never invent a figure, a customer, a quote
-   or a logo. Titles and captions follow the filters. An action keeps one verb from its button through the
+   or a logo. Titles and captions follow the filters. Test every headline against each group and period it covers
+   ("each parcel" is wrong when one channel fell), and walk any plan the page proposes as the person who carries
+   it out. An action keeps one verb from its button through the
    dialog, the confirmation and the history (`references/content-honesty.md`).
 6. **Libraries** only from `references/libraries.md`, themed to the style tokens, never left on their defaults,
    never recalled from memory.
@@ -268,10 +275,12 @@ A quick, daring answer to "what could this look like". It trades completeness fo
    text-overlap, contrast-text, false-feedback, focus-missing, keyboard-unreachable, name-missing, label-placeholder,
    alt-missing, heading-order, zoom-blocked, hover-only, media-unsized, card-rows, tile-baseline,
    control-heights, segment-widths, grid-lone-item, radius-nested, heading-proximity, safe-area, style-drift, and widow on
-   headings, control-overflow, scroll-unexpected, scroll-nested and table-sticky, in the `_font-check` and
+   headings, control-overflow, scroll-unexpected, scroll-nested, table-sticky, name-mismatch, landmark-missing and
+   markup-structure, in the `_font-check` and
    `_scrollbars` passes too: a layout that only fits a narrow stand-in font, or only without scrollbars, does
    not fit. `link-generic` is empty too, unless the rows are lines of one source, and `scroll-depth` lists no
-   section that answers a reader question.
+   section that answers a reader question. Compare the page length with the budget, and give each line under "shown
+   in three or more sections" one home.
    Run again after every fix. Clear a candidate by repairing the element, never by deleting the
    detail it sits in.
    Keep the first clean run (`cp out/checks.json out/baseline.json`) and run every later change set with
@@ -294,7 +303,7 @@ A quick, daring answer to "what could this look like". It trades completeness fo
    Last, judge the page cold: look at the 1280 and 360 screenshots as a design director seeing it among ten
    competitors, and score visual distinctiveness, clarity, craft and finish from 1 to 10. If distinctiveness
    is below 8, change the direction (type, palette, composition, signature), not just details; if finish is
-   below 8, add the views that are missing. Then take one ornament away (`references/art-direction.md`,
+   below 8, add the view that is missing in place of a weaker one, inside the length budget. Then take one ornament away (`references/art-direction.md`,
    section 5) and measure again.
 10. **Hand over** in about 250 words: the file, the structure and why (with the alternatives when the user did
    not choose, and what the second pass changed or that it was not run), the direction or style and why, with what the neighbour test changed,
@@ -337,7 +346,9 @@ Pre-flight checklist (the failures that slip through most often):
 20. One owner for each property: a section's padding is set by one rule. A type rule (`.section`) and an element
     rule (`.cta`) that both set it cancel each other by order or weight. Keep selectors to one class, put shared
     rules before specific ones, and never settle a clash with `!important`.
-21. Every reader question has a place where its answer starts, reachable from the first screen; every view has an
+21. All content sits in `header`, `nav`, `main` or `footer`; an `aria-label` starts with the words written on the
+    control; `ul`, `ol` and `dl` hold only their own items; an empty table corner is a `td`.
+22. Every reader question has a place where its answer starts, reachable from the first screen; every view has an
     address; every row that stands for one item links to that item, not to the list or profile it came from.
 
 ## Profiles

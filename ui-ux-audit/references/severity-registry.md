@@ -69,6 +69,9 @@ completes it. "Main desktop width" is 1280; "phone width" is 360 (or the device 
 | `target-touch` | A control under the comfortable size on a touch-first product (44px on iPhone and phone-width web, 48px on Android) | Warning | Profiles may raise it |
 | `zoom-blocked` | No viewport meta tag, or one that stops pinch zoom | Critical | |
 | `lang-missing` | No language on the page | Warning | |
+| `name-mismatch` | A control whose spoken name does not contain the words written on it (an `aria-label` that replaces the visible text), so voice control cannot find it by what the user reads | Warning | Critical when it is the main action |
+| `landmark-missing` | No main area, or visible content outside every page region (header, navigation, main, footer), so a screen reader user who moves by region misses it | Polish | Warning when there is no main area at all |
+| `markup-structure` | A list, description list or table built wrong: a list with children that are not items, terms and descriptions outside their list, a header cell with no text | Warning | Polish when it is only an empty corner cell of a table |
 | `motion-reduce` | Animation that keeps running under the reduced-motion setting | Warning | |
 | `colour-only` | State, selection, error or direction of change shown by colour alone | Critical | |
 | `hover-only` | A control or needed content that appears only on hover | Critical | Blocker when it is the main action |
@@ -97,6 +100,7 @@ completes it. "Main desktop width" is 1280; "phone width" is 360 (or the device 
 | `chart-consistency` | The same series in different colours in different charts; unlike scales side by side with no note | Warning | |
 | `chart-pair` | Charts or panels placed side by side as a pair with plot areas of different heights or baselines, so the pair does not line up | Polish | |
 | `unsourced-claim` | Precise claims, testimonials or customer logos with no source, on a page presented as real | Critical | Warning outside landing pages. Not a finding when the page labels the content as sample data |
+| `claim-overreach` | A headline, title or caption says more than the data or the brief supports: "each" or "all" where only the average or some moved, a promise without its exception | Critical | Blocker on the analytics report profile when a decision would follow from it. Warning when the exception stands right beside it |
 | `placeholder-content` | Lorem ipsum, "your headline here", empty grey boxes presented as the product | Critical | |
 | `dark-pattern` | Pre-ticked paid extra or consent, confirmshaming, a countdown that restarts, scarcity or activity produced by the page's own code, costs revealed at the last step | Blocker | Verify when the code does not show the urgency or scarcity to be invented |
 | `discount-wrong` | A discount label that does not match the prices beside it | Critical | |
@@ -143,6 +147,7 @@ completes it. "Main desktop width" is 1280; "phone width" is 360 (or the device 
 | `nav-broken` | A navigation link goes to the wrong place or nowhere (a missing anchor or file), or a path the page draws cannot be used to move: breadcrumb levels, tabs or earlier steps that are plain text, or whose only link is the page the user is already on | Warning | Critical when the main task needs that destination |
 | `nav-structure` | More than seven top-level choices, more than five in a phone bottom bar, or more than three levels with no breadcrumb | Warning | |
 | `scroll-depth` | The answer to a reader's question, or a control the task needs, starts more than three screens down at a tested width, and nothing on the first screen or in a menu leads to it | Warning | Critical when it is the main task. Not a finding on a page that is read in order from the top (an article, one argument) and states its conclusion on the first screen |
+| `repetition` | The same list, set of figures or statement is shown in three or more sections and the later ones add nothing | Polish | Warning when the page is over its length budget because of it (Short and deep in `visual-excellence.md`). Not a finding for the main action, the short form on the first screen, a navigation label, or the one full table after the picture |
 | `jargon` | Abbreviations or internal terms the audience would not use, never explained | Warning | |
 | `overload` | A first screen with many competing choices and no grouping or order of importance | Warning | |
 | `dead-end` | An error, empty or success state that offers no next step | Warning | |
@@ -180,7 +185,9 @@ completes it. "Main desktop width" is 1280; "phone width" is 360 (or the device 
 - A row whose link opens a list or a profile instead of its item: `link-generic`, not `cta-mismatch` (one control
   whose label promises another destination). Depth at every width is `scroll-depth`; controls that exist at
   desktop width and are gone at phone width are `nav-hidden`.
-- A total row that is not the sum of its rows: `figures-disagree`.
+- A total row that is not the sum of its rows: `figures-disagree`. Figures that agree under a headline that goes
+  further than they do: `claim-overreach`. A number or a quote with no source: `unsourced-claim`.
+- A control with no name at all: `name-missing`; with a name that leaves out its visible words: `name-mismatch`.
 - A defect that exists only in the dark theme or only in one state keeps its ordinary code; say where in the location.
 - A success message on a control with no backend is `false-feedback` when it is true of nothing the user can
   check: no file arrived, nothing was sent, the page is as it was. When the control changes what the page shows

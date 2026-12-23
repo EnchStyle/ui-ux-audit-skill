@@ -94,7 +94,7 @@ JS = r"""
    'widow', 'label-wrap', 'grid-lone-item', 'card-rows', 'tile-baseline', 'control-heights', 'segment-widths', 'radius-nested', 'edge-near-miss', 'pad-asymmetry',
    'media-ratios', 'icon-sizes', 'heading-proximity', 'gutter-drift', 'chip-heights', 'table-align', 'table-sticky', 'table-total', 'text-clipped',
    'text-spill', 'text-overlap', 'content-cut-off', 'line-length', 'placeholder-content', 'motion-reduce', 'hover-only', 'control-obscured',
-   'safe-area', 'input-zoom', 'zoom-blocked', 'false-feedback', 'lang-missing', 'type-scale-drift', 'page-overflow', 'section-rhythm', 'radius-drift', 'shadow-drift', 'nav-hidden', 'link-generic', 'scroll-depth'].forEach(k => out[k] = []);
+   'safe-area', 'input-zoom', 'zoom-blocked', 'false-feedback', 'lang-missing', 'type-scale-drift', 'page-overflow', 'section-rhythm', 'radius-drift', 'shadow-drift', 'nav-hidden', 'link-generic', 'scroll-depth', 'name-mismatch', 'landmark-missing', 'markup-structure'].forEach(k => out[k] = []);
   out._sample = []; out._pointer = [];
 
   // ---- document basics
@@ -190,6 +190,25 @@ JS = r"""
   { let prev = 0; const hs = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(vis);
     for (const h of hs) { const l = +h.tagName[1]; if (prev && l > prev + 1) out['heading-order'].push({sel: sel(h), from: prev, to: l, text: txt(h)}); prev = l; }
     const h1s = hs.filter(h => h.tagName === 'H1').length; if (hs.length && h1s !== 1) out['heading-order'].push({issue: h1s ? h1s + ' h1 elements' : 'no h1', first_heading: hs[0].tagName.toLowerCase()}); }
+
+  // ---- names that leave out the visible words, content outside page regions, lists and tables built wrong
+  { const norm = t => (t || '').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    const seenText = el => { let t = ''; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const p = w.currentNode.parentElement; if (p && vis(p) && !deco(p)) t += ' ' + w.currentNode.textContent; } return norm(t); };
+    for (const el of document.querySelectorAll('a[href], button, summary, [role=button], [role=link], [role=tab], [role=menuitem], [role=option], [role=checkbox], [role=switch], [role=radio]')) { if (!vis(el) || deco(el)) continue;
+      let nm = (el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean).map(id => (document.getElementById(id) || {}).textContent || '').join(' ').trim() || (el.getAttribute('aria-label') || '').trim(); if (!nm) continue;
+      const seen = seenText(el); if (seen.length < 2 || !/\p{L}{2}/u.test(seen)) continue;
+      if (!norm(nm).replace(/ /g, '').includes(seen.replace(/ /g, ''))) out['name-mismatch'].push({sel: sel(el), written: txt(el), spoken: nm.slice(0, 60)}); }
+    const REGION = 'main, nav, aside, dialog, [role=main], [role=navigation], [role=banner], [role=contentinfo], [role=complementary], [role=search], [role=region], [role=dialog], [role=alert], [role=status], [aria-live], section[aria-label], section[aria-labelledby], form[aria-label], form[aria-labelledby]';
+    const top = el => !el.parentElement.closest('main, article, section, aside, nav');
+    const inRegion = el => { if (el.closest(REGION)) return true; const h = el.closest('header, footer'); return !!h && (top(h) || inRegion(h.parentElement)); };
+    if (!document.querySelector('main, [role=main]')) out['landmark-missing'].push({issue: 'no main area'});
+    const loose = []; for (const el of document.querySelectorAll('body *')) { if (!vis(el) || deco(el) || el.closest('svg, script, style') || inRegion(el)) continue; if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue; if (el.matches('a[href^="#"]') && el === document.querySelector('a[href]')) continue; loose.push(el); }
+    if (loose.length) out['landmark-missing'].push({elements_outside_every_region: loose.length, examples: loose.slice(0, 4).map(e => sel(e) + ': ' + txt(e).slice(0, 40))});
+    const kidsBad = (el, ok) => [...el.children].filter(k => !k.matches(ok + ', script, template, style') && !['listitem', 'none', 'presentation'].includes(k.getAttribute('role') || ''));
+    for (const l of document.querySelectorAll('ul, ol')) { if (!vis(l) || (l.getAttribute('role') && l.getAttribute('role') !== 'list')) continue; const b = kidsBad(l, 'li'); if (b.length) out['markup-structure'].push({sel: sel(l), holds: [...new Set(b.map(k => k.tagName.toLowerCase()))], should_hold: 'li'}); }
+    for (const l of document.querySelectorAll('dl')) { if (!vis(l) || l.getAttribute('role')) continue; const b = kidsBad(l, 'dt, dd, div').concat([...l.querySelectorAll(':scope > div')].filter(d => !d.querySelector(':scope > dt') || !d.querySelector(':scope > dd') || [...d.children].some(k => !k.matches('dt, dd, script, template')))); if (b.length) out['markup-structure'].push({sel: sel(l), holds: [...new Set(b.map(k => k.tagName.toLowerCase()))], should_hold: 'dt and dd, or div with a dt and a dd'}); }
+    for (const i of document.querySelectorAll('li, dt, dd')) { if (!vis(i) || i.getAttribute('role')) continue; const p = i.parentElement; const ok = i.tagName === 'LI' ? p.matches('ul, ol, menu, [role=list]') : (p.matches('dl') || (p.tagName === 'DIV' && p.parentElement.matches('dl'))); if (!ok) out['markup-structure'].push({sel: sel(i), issue: i.tagName.toLowerCase() + ' outside its list'}); }
+    for (const h of document.querySelectorAll('th')) { if (cs(h).display !== 'none' && !(h.textContent || '').trim() && !h.getAttribute('aria-label') && !h.querySelector('img[alt], svg[aria-label], input') && h.closest('table') && vis(h.closest('table'))) out['markup-structure'].push({sel: sel(h), issue: 'header cell with no text'}); } }
 
   // ---- widows, wrapping labels, line length
   const lineTops = el => { const tops = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -444,7 +463,7 @@ JS = r"""
     if (rs.length > 3) out['radius-drift'].push({radius_steps_px: rs, all_within_4px_of_a_neighbour: rs.every((v, i) => (i > 0 && v - rs[i - 1] <= 4) || (i < rs.length - 1 && rs[i + 1] - v <= 4))});
     else for (const [kind, m] of Object.entries(radKind)) { const v = Object.keys(m).map(parseFloat).sort((a, b) => a - b); if (v.length >= 2 && v.some((x, i) => i > 0 && x - v[i - 1] <= 4)) { out['radius-drift'].push({same_kind_of_component: kind, radius_steps_px: v, all_within_4px_of_a_neighbour: true}); break; } }
     if (Object.keys(shadows).length > 2) out['shadow-drift'].push({shadow_styles: Object.keys(shadows).length, values: Object.keys(shadows).slice(0, 4)}); }
-  let emoji = 0; try { const re = /\p{Extended_Pictographic}/u; for (const el of document.querySelectorAll('button, a, h1, h2, h3, h4, nav *, label, th, li, [class*=icon], [class*=badge]')) { if (!vis(el)) continue; if ([...el.childNodes].some(n => n.nodeType === 3 && re.test(n.textContent))) emoji++; } } catch (e) {}
+  let emoji = 0; try { const re = /(?![\u2190-\u21FF])\p{Extended_Pictographic}/u; for (const el of document.querySelectorAll('button, a, h1, h2, h3, h4, nav *, label, th, li, [class*=icon], [class*=badge]')) { if (!vis(el)) continue; if ([...el.childNodes].some(n => n.nodeType === 3 && re.test(n.textContent))) emoji++; } } catch (e) {}
   // ornamental wording: candidates for the template tells, never findings by themselves
   const whole = el => (el.textContent || '').length > 400 ? '' : (el.innerText || el.textContent || '').trim().replace(/\s+/g, ' ');
   let arrows = 0, dots = 0, dashes = 0, accented = 0; const ARROW = /[\u2192\u2794\u279C\u27F6]["'\s]*$/, DOT = /\S\s*[\u00B7\u2022]\s*\S/, DASH = /^[^\u2014]{2,24}\s\u2014\s\S/;
@@ -454,6 +473,12 @@ JS = r"""
     if (t.length <= 60 && DASH.test(t) && !kids.some(k => DASH.test(k))) dashes++; }
   for (const h of document.querySelectorAll('h1, h2')) { if (!vis(h)) continue; const n = whole(h).split(/\s+/).length, hs = cs(h); if (n < 3) continue;
     if ([...h.querySelectorAll('span, em, i, b, strong, mark')].some(k => { const kt = whole(k), ks = cs(k); return kt && vis(k) && kt.split(/\s+/).length <= 2 && (ks.color !== hs.color || ks.fontStyle !== hs.fontStyle || ks.fontWeight !== hs.fontWeight || ks.fontFamily !== hs.fontFamily || ks.backgroundImage !== 'none'); })) accented++; }
+  // facts shown in three or more sections: for the length of the page, never findings by themselves
+  const FACT = /(?:[\u20AC\u00A3$]\s?\d[\d\s\u00A0\u202F.,]*\d|[\u20AC\u00A3$]\s?\d|\d[\d\u00A0\u202F.,]*\s?(?:%|\u20AC|euros?\b|litres?\b|minutes?\b|kn\b)|\b\d{1,2}:\d{2}\b)/g; const facts = {};
+  const homeOf = el => { let h = null, e = el; while (e && e !== document.body) { if (e.matches('section, article, header, footer, main > *')) h = e; if (e.parentElement && e.parentElement.matches('main')) return e; e = e.parentElement; } return h; };
+  for (const el of document.querySelectorAll('body *')) { if (el.namespaceURI === SVGNS || !vis(el) || deco(el) || el.closest('nav, button, option, th')) continue; const own = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').trim().replace(/\s+/g, ' '); if (!own) continue; const home = homeOf(el); if (!home) continue;
+    const keys = (own.match(FACT) || []).map(f => f.replace(/[\s\u00A0\u202F]+/g, ' ').trim()); if (own.length >= 6 && own.length <= 60 && /\p{L}{3}/u.test(own)) keys.push(own); for (const k of keys) (facts[k] = facts[k] || new Set()).add(home); }
+  const repeated = Object.entries(facts).filter(([, s]) => s.size >= 3).map(([k, s]) => ({shown: k, sections: s.size})).sort((a, b) => b.sections - a.sections || b.shown.length - a.shown.length);
   const szKeys = Object.keys(sizes).map(Number).sort((a, b) => a - b); const near = []; for (let i = 1; i < szKeys.length; i++) if (szKeys[i] - szKeys[i - 1] < 1 && sizes[szKeys[i]] >= 2 && sizes[szKeys[i - 1]] >= 2) near.push([szKeys[i - 1], szKeys[i]]);
   if (szKeys.length > 9 || near.length) out['type-scale-drift'].push({distinct_sizes: szKeys.length, sizes_px: szKeys, near_duplicates: near});
   const first = []; for (const el of seen) { if (!el.isConnected) continue; const r = rc(el); if (r.top >= 0 && r.top < VH && r.width > 0) first.push({px: parseFloat(cs(el).fontSize), text: txt(el).slice(0, 40)}); } first.sort((a, b) => b.px - a.px);
@@ -462,7 +487,7 @@ JS = r"""
   const h1 = document.querySelector('h1'); const navs = [...document.querySelectorAll('nav')].filter(vis).map(n => ({items: [...n.querySelectorAll('a, button')].filter(vis).length, current_marked: !!n.querySelector('[aria-current]')}));
   out._census = {radii, shadows: Object.keys(shadows).length, shadow_values: Object.keys(shadows).slice(0, 6), font_sizes: sizes, font_families: fams, font_weights: weights, text_colours: Object.keys(textCols).length, surface_colours: Object.keys(bgCols).length,
     section_padding: pads, icon_strokes: Object.keys(strokes),
-    decoration: {large_gradients: gradients, blur_surfaces: blurs, glow_shadows: glows, pill_badges: pills, uppercase_eyebrow_labels: eyebrows, emoji_in_interface: emoji, arrow_labels: arrows, dot_joined_lines: dots, dash_labels: dashes, headings_with_accented_word: accented, centred_text_share: blocksN ? +(centred / blocksN).toFixed(2) : 0},
+    decoration: {large_gradients: gradients, blur_surfaces: blurs, glow_shadows: glows, pill_badges: pills, uppercase_eyebrow_labels: eyebrows, emoji_in_interface: emoji, arrow_labels: arrows, dot_joined_lines: dots, dash_labels: dashes, headings_with_accented_word: accented, centred_text_share: blocksN ? +(centred / blocksN).toFixed(2) : 0}, repeated_in_sections: repeated,
     first_screen: {height: VH, h1_inside: h1 ? rc(h1).bottom <= VH : null, largest_text: first.slice(0, 3), filled_buttons: prim.slice(0, 8), interactive_elements: inter.filter(e => { const r = rc(e); return r.top < VH && r.bottom > 0; }).length}, navigation: navs};
   // dark styles present?
   let dark = false; const sd = rules => { for (const r of rules) { if (r.conditionText && /prefers-color-scheme:\s*dark/.test(r.conditionText)) dark = true; if (r.cssRules) { try { sd(r.cssRules); } catch (e) {} } } };
@@ -1415,6 +1440,8 @@ def render(res, quiet=False, limit=6):
         L.append(f"census ({max(res['widths'])}px): radii {sorted(wd['radii'])} | shadows {wd['shadows']} | font sizes {len(wd['font_sizes'])} | families {sorted(wd['font_families'])} | weights {sorted(wd['font_weights'])} | "
                  f"section paddings {sorted({x['top'] for x in wd['section_padding']} | {x['bottom'] for x in wd['section_padding']}, key=lambda v: float(v[:-2]) if v.endswith('px') else 0)} | icon strokes {wd['icon_strokes'][:5]}")
         L.append(f"decoration ({max(res['widths'])}px): {json.dumps(wd['decoration'])}")
+        if wd.get('repeated_in_sections'):
+            rp = wd['repeated_in_sections']; L.append(f"shown in three or more sections ({len(rp)}; keep one home for each unless a later place adds something): " + '; '.join(f"{x['shown']} ({x['sections']})" for x in rp[:14]))
         fs = wd['first_screen']; L.append(f"first screen at {max(res['widths'])}x{fs['height']}: h1 inside {fs['h1_inside']} | largest text {[(x['px'], x['text'][:24]) for x in fs['largest_text']]} | filled buttons {[x['text'] for x in fs['filled_buttons']]} | interactive elements {fs['interactive_elements']} | navigation {wd['navigation']}")
         fs = first['_census']['first_screen']; L.append(f"first screen at {res['widths'][0]}x{fs['height']}: h1 inside {fs['h1_inside']} | filled buttons {[x['text'] for x in fs['filled_buttons']]} | interactive elements {fs['interactive_elements']}")
         if not quiet:

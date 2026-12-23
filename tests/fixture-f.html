@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixture F: names, page regions, lists, and facts said three times</title>
+<!--
+  Acceptance fixture for uicheck.py (ui-ux-audit). Sample content. A run must report:
+    - name-mismatch      #wrong-name only; #longer-name (the written words with more after them) and #icon (a bare sign) are right
+    - landmark-missing   one paragraph between the header and the main area
+    - markup-structure   #wrong-ul (holds a div), #wrong-dl (holds a paragraph), a header cell with no text
+    - repeated           the price and "Harbour Road", each in three sections; "Mill Lane" stands in two and is not listed
+-->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 Arial, Helvetica, sans-serif; color: #1b2430; background: #fff; }
+  header, main, footer, .loose { max-width: 760px; margin: 0 auto; padding: 16px; }
+  section { padding: 24px 0; }
+  button { min-height: 44px; padding: 0 16px; font: inherit; }
+  :focus-visible { outline: 3px solid #b3261e; outline-offset: 2px; }
+  th, td { padding: 8px; text-align: left; }
+</style>
+</head>
+<body>
+<header><p>Locker network</p></header>
+<p class="loose">This line stands outside every page region.</p>
+<main>
+  <section><h1>Lockers near you</h1><p>Rent one for €24 a month.</p><p>Harbour Road</p>
+    <button type="button" id="wrong-name" aria-label="Open the form">Rent a locker</button>
+    <button type="button" id="longer-name" aria-label="Rent a locker in Harbour Road">Rent a locker</button>
+    <button type="button" id="icon" aria-label="Close">×</button></section>
+  <section><h2>Places</h2><ul id="wrong-ul"><div>Harbour Road</div><li>Mill Lane</li></ul><ul><li>Open all day</li></ul></section>
+  <section><h2>Terms</h2><dl id="wrong-dl"><dt>Price</dt><dd>It costs €24 at every place.</dd><p>Cancel any month.</p></dl><dl><div><dt>Notice</dt><dd>None</dd></div></dl></section>
+  <section><h2>Compare</h2><table><tr><th></th><th>Size</th></tr><tr><td>Harbour Road</td><td>Large</td></tr><tr><td>Mill Lane</td><td>Small</td></tr></table><p>Every size is €24.</p></section>
+</main>
+<footer><p>Sample page</p></footer>
+</body>
+</html>

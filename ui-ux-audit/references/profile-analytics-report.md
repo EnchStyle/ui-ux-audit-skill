@@ -30,6 +30,10 @@ numbers add up.
 - **Tiles, tables and text agree to the unit.** Recompute totals in code; any mismatch is `figures-disagree`,
   a Blocker on this profile because the reader acts on the figures. `chart-axis` and `control-relabels` are
   Blockers here for the same reason, and `chart-colour-only` is Critical.
+- **A headline holds for everything it names.** An average that rose is "the average parcel earns 3 cents more",
+  not "each parcel": when one group moved the other way, the headline says "average" or names the exception.
+  Test every headline against each group and each period in the data (`claim-overreach`, a Blocker here when a
+  decision would follow from it).
 - **Evidence can be opened**: a row that stands for one item (a review, a comment, an article) links to that
   item, not to the profile or list it came from (`link-generic`).
 - **Method and assumptions are visible**: a short method note naming sources, periods, exclusions and
@@ -41,6 +45,8 @@ numbers add up.
   the same colour everywhere; zero-based bars; comparisons (target, prior period) as reference lines;
   annotations for events that explain the data.
 - Direct labels instead of legends where there is room.
+- **This period and the last are drawn over each other** on one scale, with the change written on the shape;
+  never as two rows or two charts to compare by eye. A colour that means "last year" means nothing else.
 
 ## Overrides: reading layout
 
@@ -66,6 +72,12 @@ Exceptional reports look calm and authoritative: a clear typographic hierarchy, 
 consistent spacing, one accent used for the data that matters, charts with high data-ink and
 explanatory headlines, and tiles that summarise without decoration. Within a house template, raise
 quality through hierarchy, alignment, chart grammar and copy, not new colours or fonts.
+
+"One page" is a promise: three screens at 1280 wide and one printed sheet, two at most. It **ends with one open
+decision table**: a row for each item, what to do about it in words ("Fix first", "Leave alone"), and the figures
+behind the choice. That table is what the reader takes into the meeting, so it is never behind a control. Save the
+length elsewhere: draw the picture large for the one or two items to act on, and do not repeat the same drawing for
+every item. A longer report opens with its conclusions and a contents list.
 
 When building one, the page opens with the answer as its headline and the key figures ruled or banded in the
 accent; every chart carries its annotation (target line, the event that explains a change); and the method

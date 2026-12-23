@@ -68,7 +68,9 @@ own, it is the template look in another costume: in this skill's blind tests, bu
 made with no style at all. Before any markup, write four lines as a comment under the token block and hold
 them on every screen of the product:
 
-1. **Accent.** The user's brand colour, or one hue from the subject's own world (the green of a pharmacy cross for a
+1. **Accent.** (For a report in Swiss grid or Editorial the ground and the second data colour come from the
+   subject as well: black, grey and one red or orange on white is that style's stock costume.) The user's brand
+   colour, or one hue from the subject's own world (the green of a pharmacy cross for a
    health service, safety yellow for a building site, the ink of a ticket) in place of the stock accent. Set `--accent` and
    `--accent-ink` once; the script checks the pairs.
 2. **Focal point.** The one answer, figure or headline each screen leads with, in the style's largest or

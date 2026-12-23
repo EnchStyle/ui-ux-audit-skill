@@ -10,6 +10,11 @@ material. This category covers fabricated content, dark patterns, copy quality a
 - **Unsourced precise claims.** "Trusted by 12,400 teams", "3.2x faster", "98.7% accuracy" with no
   source, date or basis read as claims and are treated as claims. Source them, label them as sample
   data, or remove them (`unsourced-claim`).
+- **Claims wider than the facts.** "Each parcel earns more" when only the average rose, "works with every tool"
+  when the brief says "the common ones", "always" for a rule with an exception (`claim-overreach`). Read each
+  headline, button and caption once and ask: for which case is this untrue?
+- **Additions to the brief.** A term, a promise, a limit or a detail of the product that the brief does not give is
+  either left out or marked as an example, and listed for the client in the hand-over.
 - **Invented testimonials and customers.** Quotes with stock names or headshots presented as real.
   On a page presented as real they belong to the same `unsourced-claim` finding as unsourced numbers; on
   a page that labels its content as sample they are not a finding. A plain text list of customer names is fine; the

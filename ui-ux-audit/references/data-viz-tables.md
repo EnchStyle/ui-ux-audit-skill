@@ -21,6 +21,9 @@ to change.
 - **Deltas** show direction by sign or arrow as well as colour, with magnitude and basis ("+4.2% vs
   prior 7 days").
 
+- **Headlines and titles claim no more than the data shows** (`claim-overreach`): "each", "every", "all",
+  "always" are checked against every group and period; a rise in the total is not a rise in each part.
+
 ## Charts
 
 - **A title that states the point** ("Spot price peaked at 142 £/MWh on Tuesday") or at least what is
@@ -70,6 +73,8 @@ to change.
 
 ## Dashboards
 
+- **The ordered answer first**: when the question is which items need attention, the ranked list is on the first
+  screen and the overview comes after it (`profile-saas-dashboard.md`).
 - **One primary answer per view**: the most important metric dominates; many equal tiles with
   nothing larger is `hierarchy-flat`.
 - **One tile anatomy**: label, value, change, timeframe, always in the same positions and format.

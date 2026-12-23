@@ -23,8 +23,9 @@ phone between meetings.
 
 ## Overrides: density is the feature
 
-- **Density is correct here.** Do not flag "needs more breathing room"; airy layouts that push the
-  data below the first screen are the fault here (`other`, Warning).
+- **Density is correct here.** Do not flag "needs more breathing room"; layouts that push the answer to the main
+  question below the first screen, by air or by an overview picture placed before it, are the fault here (`other`,
+  Warning).
 - **Dense but scannable**: one row height, clear grouping, strict alignment. Touching text or no row
   separation is `other`, Warning.
 - **Type**: 12 to 14px for tables, labels, ticks and secondary data is correct. Flag only below 12px or
@@ -65,10 +66,18 @@ muted chrome, status colour used sparingly, strict alignment (one gutter, one ti
 one baseline, chart plot areas aligned to panel titles), and fewer boxes. Dark mode is not required
 unless the product offers it; when it does, audit both themes.
 
-When building one, the first screen opens with the answer in words and a number, with its parts beside it in
-the status colours. Next comes one view shaped like the work (Depth and finish in `visual-excellence.md`), then
-the filters as one quiet row above the full list. Filters never push the answer down, and every status keeps
+When building one, the first screen opens with the answer in words and a number, and directly below it, on the
+same screen at 1280 x 800, the **ordered list** of what needs attention: at least the first five rows, in the
+order to act, each with the reason lit up in its own column. A headline that says how many but not which is half
+an answer, and numbers scattered over a map or a chart (3, 1, 5, 4) are not an order. On a phone the list starts
+on the first screen. A row of count tiles is not needed when the list shows the same counts. The overview of
+everything comes second, then the filters as one quiet row above the full list (Short and deep in
+`visual-excellence.md`; budget three screens). Filters never push the answer down, and every status keeps
 one mark in every view.
+
+**A plan the page proposes** (an order, a split, a route) is walked once as the person who has to carry it out: two
+vans sent to the same town, a stop passed and returned to, or an uneven load needs a better plan or a stated
+reason. Say what the plan does not know (distances, opening hours).
 
 ## What not to flag here
 

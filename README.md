@@ -54,7 +54,30 @@ Two faults reported from a real project (a switch wider than its box once the re
 
 Limits of this evidence: test interfaces, answer keys, builders and judges are AI models; 27 pairs of builds put the true preference rate between about 58% and 91%; nothing was tested on a real phone or with a screen reader; fonts on the test machine were stand-ins, and the font pass gives an upper bound, not the real font; no page was built from nothing with the text as changed after the project feedback, so the build figures belong to the text before it.
 
-Versions 3.1.0 and 3.2.0 were not put through this benchmark again. Their script changes are covered by the acceptance tests in `tests/`; 3.1.0 was compared with 3.0.0 on two real pages, and the concept mode of 3.2.0 was tried on one brief. No blind comparison with Anthropic's frontend-design skill has been made: 3.2.0 covers its guidance point by point, which is not the same as proof of better pages.
+Versions 3.1.0 to 3.3.0 were not put through this benchmark again; their script changes are covered by the acceptance tests in `tests/`.
+
+## Compared with Anthropic's frontend-design skill (v3.3.0 against 1.1.1)
+
+Eight briefs, each built once with either skill by the same model from the same instructions, then judged from unlabelled screenshots by 20 AI judges with different professions and temperaments (half on another model than the builders), every skill standing on each side ten times per brief. The rules were fixed before the pages were built: "clearly better" needed seven of eight briefs and 60% of the votes.
+
+| Brief | Votes for this skill, of 20 |
+|---|---|
+| Phone app for an allotment | 20 |
+| Landing page, exchange-rate service | 15 |
+| Landing page, bakery | 14 |
+| Dashboard, parcel lockers | 14 |
+| Dashboard, solar park (new) | 12 |
+| Landing page, harbour software | 11 |
+| Board report, parcels | 10 (tie) |
+| Report, tenant survey (new) | 5 |
+
+**Result: ahead, not clearly better.** Six briefs won, one tied, one lost; 101 of 160 votes. Average scores out of 10: clarity 7.9 against 7.4, craft 7.8 against 7.4, distinctiveness 7.5 against 7.5. An independent accessibility check (axe-core) found no fault on the eight pages of this skill and faults on five of the other eight.
+
+**What it does not show.**
+- The first six briefs are the ones version 3.2.0 was tested on, and 3.3.0 was written from that feedback. On the two briefs new to both skills it is one win, one loss, 17 of 40 votes.
+- The judges picked this skill's page as the more AI-made of the two in 113 of 160 cases (in 42 of those they added "neither really"). That is the weakest point: ornament with no job, the dark band with white rounded rows, one drawing repeated for every item.
+- One page per skill and brief; builders and judges are AI models; pages were judged from pictures, not used.
+- One rule was corrected after this test (see the changelog) and has not been tested again.
 
 ## Install
 
@@ -129,7 +152,7 @@ ui-ux-audit/
 
 The core file loads on every trigger; reference files load only when needed.
 
-`tests/` is part of this repository, not of the skill: twelve acceptance tests for the two scripts with their pages. Run them with `python3 tests/run_tests.py`.
+`tests/` is part of this repository, not of the skill: fourteen acceptance tests for the two scripts with their pages. Run them with `python3 tests/run_tests.py`.
 
 ## Credits
 

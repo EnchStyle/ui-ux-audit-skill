@@ -1,5 +1,28 @@
 # Changelog
 
+## 3.3.0 (2026-12-23)
+
+Written from a blind comparison with Anthropic's frontend-design skill (1.1.1), in which version 3.2.0 won four of six briefs and lost the dashboard and the board report. Both losses came from rules of this skill.
+
+**Changed at the source**
+- "A list is the fallback and comes last" pushed the ranked answer below an overview picture. Now the main view follows the question first: "which ones, in what order" is a ranked list, drawn well, on the first screen.
+- "The parts of the answer beside it as figures" produced the stock row of count tiles. Now it is left out when the list already shows the counts.
+
+**Added**
+- **Short and deep** (`visual-excellence.md`): one home per fact, one way to see each thing, a length budget per kind of page, no closing run of price, questions and form by habit. The script prints the page length and what appears in three or more sections.
+- **Claims:** a headline holds for every group it names (`claim-overreach`). Additions to the brief are marked or left out.
+- **Plans the page proposes** are walked once as the person who carries them out.
+- **Comparisons of two periods** are drawn over each other on one scale.
+- **Template tells:** a dark header bar over a row of count tiles; a note marked by a bar down its left edge.
+- **Five registry rows**, three with script checks: `name-mismatch`, `landmark-missing`, `markup-structure`, `claim-overreach`, `repetition`. On the 12 pages of the comparison the new checks named the same pages and faults as axe-core 4.14.1, with none on the pages it passed.
+
+**Corrected after the second comparison, not tested again**
+- The first draft of this version told reports to fold their full tables. That lost a brief: 14 of 20 judges named an open table as the first thing to change. A one-page report now ends with an open decision table.
+
+**Fixed:** arrows such as the external-link sign are no longer counted as emoji.
+
+**Registry:** 104 codes. **Tests:** fourteen acceptance tests, with one new page. Results of the comparison are in the README.
+
 ## 3.2.0 (2026-12-23)
 
 One skill instead of two: Anthropic's frontend-design skill (version 1.1.1) was compared with this one point by point. What this skill lacked was added in its own words; what the comparison showed to be wrong or doubled here was changed or removed.

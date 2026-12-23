@@ -15,6 +15,9 @@ the folder is not part of the installed skill.    python3 tests/run_tests.py
 10 fixture-c          the click census reports links to views as opening views, none as a broken anchor
 11 reportcheck        a task or question that was not completed caps the verdict
 12 fixture-e          ornamental wording is counted in the census, and its look-alikes are not
+13 fixture-f          names that leave out the visible words, content outside page regions, lists and tables built wrong;
+                      none of them on fixture-e, whose markup is right
+14 fixture-f          a price and a name shown in three sections are listed once each, a name shown in two is not
 """
 import json, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); UIC = os.path.join(HERE, '..', 'ui-ux-audit', 'scripts', 'uicheck.py'); TMP = tempfile.mkdtemp(prefix='uicheck-tests-')
@@ -118,6 +121,13 @@ test(11, 'a failed question caps the verdict', a1.returncode == 1 and 'Ship afte
 e, _ = run2('fixture-e.html', 'e', '--widths', '360,1280', '--no-walk'); ep = next(iter(e['pages'].values()))['passes']
 want = {'arrow_labels': 4, 'dot_joined_lines': 3, 'dash_labels': 2, 'headings_with_accented_word': 2}; got = {w: {k: ep[w]['_census']['decoration'].get(k) for k in want} for w in ('360', '1280')}
 test(12, 'ornamental wording in the census', all(g == want for g in got.values()), f"counted {got['1280']}" if all(g == want for g in got.values()) else f"wanted {want}, counted {got}")
+
+f2, _ = run2('fixture-f.html', 'f', '--widths', '1280', '--no-walk'); fp = next(iter(f2['pages'].values()))['passes']['1280']; NEW = ('name-mismatch', 'landmark-missing', 'markup-structure')
+names13 = sorted(i['sel'] for i in fp['name-mismatch']); marks = sorted(i.get('issue') or i['sel'] for i in fp['markup-structure']); loose = [i.get('elements_outside_every_region') for i in fp['landmark-missing']]; clean = [k for k in NEW if ep['1280'].get(k)]
+ok13 = names13 == ['#wrong-name'] and marks == ['#wrong-dl', '#wrong-ul', 'header cell with no text'] and loose == [1] and not clean
+test(13, 'names, page regions and lists', ok13, 'one name, one loose paragraph, three lists or tables; none on fixture-e' if ok13 else f"names {names13}, markup {marks}, loose {loose}, on fixture-e {clean}")
+rep = {x['shown']: x['sections'] for x in fp['_census']['repeated_in_sections']}
+test(14, 'facts shown in three sections', rep == {'€24': 3, 'Harbour Road': 3}, f"listed {rep}")
 
 bad = [r for r in results if r is False]
 print(f"{len([r for r in results if r])} passed, {len(bad)} failed, {len([r for r in results if r is None])} skipped"); sys.exit(1 if bad else 0)

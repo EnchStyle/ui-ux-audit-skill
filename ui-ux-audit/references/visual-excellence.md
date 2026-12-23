@@ -27,7 +27,9 @@ pass already covers.
 
 Restraint removes ornament, never information. In this skill's blind comparisons (pairs of pages built from one
 brief, judged on which looks more professional and more expensive) the plainer page lost almost every time. The
-winner carried more real detail, every piece of it doing a job. Seven things decided it. Plan them before the
+winner carried more real detail, every piece of it doing a job. More detail is not more length: in a later
+comparison the longer page was criticised for saying the same thing again (Short and deep, below). Seven things
+decided it. Plan them before the
 code and check them at the end on the full-page screenshots:
 
 1. **Every section shows something.** A feature is shown as a small view of the product doing that job (the
@@ -37,11 +39,15 @@ code and check them at the end on the full-page screenshots:
 2. **No band is half empty.** At 1280 the content of every band reaches across its grid, text beside its view.
    When half the width is empty, add the supporting piece, or narrow the column and centre it.
 3. **The answer leads.** A dashboard or a report opens with the answer as the largest thing on the screen
-   ("7 of 40 deliveries are late") and its parts beside it as figures in the status colours. Filters sit
+   ("7 of 40 deliveries are late"), and the view that says **which ones** starts on the same screen. A row of
+   count tiles between the two is left out when that view already shows the counts. Filters sit
    below the answer in one quiet row.
-4. **One view is made for this data.** The main view follows the shape of the data: things in time become a
-   timeline with now marked, things in places a map or a plan, parts of a whole one divided bar, stages a
-   sequence, a level a gauge against its limit. A table or a list of cards alone is the fallback and comes last.
+4. **One view is made for this question.** The main view follows what the reader asks, then the shape of the
+   data. "Which ones, and in what order" is a **ranked list**, drawn well: the reason for each place lit up in its
+   own row, the limit it broke in the column head, the next action at the end of the row. "How does it change" is
+   a timeline with now marked, "where" a map or a plan, "how is it divided" one divided bar, "how far along" a
+   sequence, "how close to the limit" a gauge. An overview picture of everything comes after the answer. A plain
+   table with nothing drawn into it is the fallback.
 5. **One strong contrast.** One dark or saturated full-width band (the hero, the proof or the closing call)
    against the page ground, and one accent that keeps one meaning.
 6. **Status is designed.** Every state (ready, late, waiting) has one mark used everywhere, a pill or a ruled
@@ -56,13 +62,40 @@ code and check them at the end on the full-page screenshots:
 Clear a script candidate by repairing the element, never by deleting the detail it sits in: a page that passes
 because it holds less is the plain page that loses.
 
+## Short and deep
+
+Detail belongs inside a section; length comes from too many sections and from repeating. Blind judges marked down
+pages that showed the same four boats, the same six lockers or the same price three times.
+
+1. **One home per fact.** Each fact, list and figure is shown in full once, where its question is answered. The
+   first screen may state it in short; anywhere else it is a link or nothing. The script prints what appears in
+   three or more sections: keep one home for each, unless the second place adds something new.
+2. **One way to see each thing.** The same items as a picture, a list, a card and a table is four answers to one
+   question. Keep the best picture and one table. On a page that is printed or decided from, that table stands
+   open: 14 of 20 judges named the missing open table as the first thing to change in a report that had folded it away.
+3. **A length budget**, in screens of 800px at 1280 wide (the script prints the page length):
+
+   | Page | Budget |
+   |---|---|
+   | Landing page | 5 screens, at most five sections after the first screen |
+   | Dashboard | 3 screens, full lists one step away |
+   | One-page report | 3 screens, and one printed sheet, two at most |
+   | Main screen of an app | 2 phone screens for the main task |
+   | Longer report, article, catalogue | none; a contents list and the conclusions on the first screen |
+
+   Reach the budget by merging sections and dropping repeats, never by thinning the view that carries the answer.
+   Go over it only for content the brief asks for, and say so in the hand-over.
+4. **No closing run by habit.** Price, then questions, then a form is the stock ending. A questions section holds
+   only what has no place elsewhere on the page; with fewer than three such questions, it goes.
+
 ## Template tells (count them for the rating)
 
 A tell is counted when it is present and the brief or brand does not ask for it:
 
 1. A violet, indigo or blue-to-purple gradient, a glowing button, or blurred colour blobs behind a centred hero.
 2. A centred hero followed by a row of three or four identical icon cards, or a hero made of one big number, a
-   small label and a row of statistics when that number is not the offer.
+   small label and a row of statistics when that number is not the offer. On a dashboard: a dark header bar over a
+   row of three or four count tiles with an icon or a coloured top edge.
 3. A small uppercase label above every section heading (`uppercase_eyebrow_labels` in the census).
 4. Numbered 01, 02, 03 markers on things that are not a sequence.
 5. Glass or blur as the default surface for content.
@@ -76,7 +109,7 @@ A tell is counted when it is present and the brief or brand does not ask for it:
 10. A library's untouched default theme (default chart colours and fonts, stock button blue).
 11. A costume worn with no reason in the subject: cream with a display serif and terracotta; near-black with one
     acid or vermilion accent and monospace labels; a newspaper of hairlines, square corners and dense columns.
-12. A badge, pill or tag on most cards that states no status (a status pill on an order, a ticket or a delivery
+12. A quotation or note marked by a bar down its left edge, or a badge, pill or tag on most cards that states no status (a status pill on an order, a ticket or a delivery
     is information).
 13. Ornamental wording, counted once when two or more of these habits are present: an arrow after most links and
     buttons (`arrow_labels`); facts strung together with middle dots, three times or more (`dot_joined_lines`);
@@ -107,7 +140,8 @@ width, and cut the three icon cards to one annotated screenshot" is. When a land
 - **One accent, one main action**, repeated with the same label at natural breaks.
 
 ### Dashboards
-- **One primary metric dominant**; supporting tiles smaller and quieter.
+- **The ranked answer on the first screen**, each row carrying its reason, the overview after it.
+- **One primary metric dominant**; supporting tiles smaller and quieter, or gone when the list shows them.
 - **Group by the question** the user asks ("Are we on track?", "What needs attention?"), not by data source.
 - **One tile anatomy**: label, value, change with sign and basis, timeframe, in fixed positions.
 - **Fewer boxes.** Spacing, alignment and a subtle surface change instead of borders around everything.
@@ -116,7 +150,9 @@ width, and cut the three icon cards to one annotated screenshot" is. When a land
 
 ### Analytics reports and data pages
 - **Headline every figure with its finding** ("Parcel volume fell 6% in August"); the neutral description goes
-  in the caption.
+  in the caption. The finding is true for everything it names (`claim-overreach`).
+- **Draw a comparison as one picture**: this period over the last, on one scale, the change written on it. Two
+  rows or two charts leave the comparing to the reader.
 - **One chart grammar**: the same axis style, gridlines, fonts, number formats and series colours in every figure.
 - **Key numbers in tiles that match the text and tables exactly.**
 - **Annotate** the events that explain the data; show targets and prior periods as reference lines.
